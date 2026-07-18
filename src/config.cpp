@@ -17,7 +17,7 @@ Config::Config(int argc, char *argv[]) {
 		});
 
 	program.add_argument("-o", "--ouput")
-		.help("Output directory path.")
+		.help("Output directory path. If the directory doesn't exist, it will be created.")
 		.default_value(std::string("./"))
 		.action([](const std::string &value) {
 			return fs::path(value);
