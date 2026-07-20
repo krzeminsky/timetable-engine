@@ -1,0 +1,40 @@
+struct TimeInterval {
+	start: ushort;
+	end: ushort;
+}
+
+table Slot {
+	id: uint;
+	group_id: uint;
+	capacity: uint;
+	week_offset: ubyte;
+	week_gap: ubyte;
+	intervals: [TimeInterval];
+}
+
+table User {
+	id: uint (key);
+	group_ids: [uint];
+}
+
+struct UserPreference {
+	user_id: uint;
+	slot_id: uint;
+	points: uint;
+}
+
+table Group {
+	id: uint (key);
+	slot_ids: [uint];
+}
+
+table Payload {
+	version: uint = 1;
+
+	slots: [Slot];
+	users: [User];
+	user_preferences: [UserPreference];
+	groups: [Group];
+}
+
+root_type Payload;

@@ -4,18 +4,16 @@
 #include <filesystem>
 #include <variant>
 
-namespace fs = std::filesystem;
-
 class Config {
   private:
-	fs::path _inputPath;
-	fs::path _outputPath;
+	std::filesystem::path _inputPath;
+	std::filesystem::path _outputPath;
 
 	Config(int argc, char *argv[]);
 
   public:
-	const fs::path &inputPath() const;
-	const fs::path &outputPath() const;
+	const std::filesystem::path &inputPath() const;
+	const std::filesystem::path &outputPath() const;
 
 	static std::expected<Config, std::string> create(int argc, char *argv[]);
 };

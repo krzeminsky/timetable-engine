@@ -7,9 +7,9 @@ Config::Config(int argc, char *argv[]) {
 	program.add_argument("input")
 		.help("Input directory path.")
 		.action([](const std::string &value) {
-			fs::path path = value;
+			std::filesystem::path path = value;
 
-			if (!fs::is_directory(path)) {
+			if (!std::filesystem::is_directory(path)) {
 				throw std::runtime_error("Passed input directory path does not point to a valid directory.");
 			}
 
@@ -20,20 +20,20 @@ Config::Config(int argc, char *argv[]) {
 		.help("Output directory path. If the directory doesn't exist, it will be created.")
 		.default_value(std::string("./"))
 		.action([](const std::string &value) {
-			return fs::path(value);
+			return std::filesystem::path(value);
 		});
 
 	program.parse_args(argc, argv);
 
-	this->_inputPath = program.get<fs::path>("input");
-	this->_outputPath = program.get<fs::path>("--output");
+	this->_inputPath = program.get<std::filesystem::path>("input");
+	this->_outputPath = program.get<std::filesystem::path>("--output");
 }
 
-const fs::path &Config::inputPath() const {
+const std::filesystem::path &Config::inputPath() const {
 	return this->_inputPath;
 }
 
-const fs::path &Config::outputPath() const {
+const std::filesystem::path &Config::outputPath() const {
 	return this->_outputPath;
 }
 

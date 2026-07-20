@@ -1,14 +1,24 @@
 #include <iostream>
+#include <mio/mmap.hpp>
 #include <timetable_engine/config.hpp>
 #include <timetable_engine/logger.hpp>
+#include <timetable_engine/payload_generated.h>
 #include <vector>
 
 inline constexpr std::string_view TARGET_FILE_EXT = ".ttinput";
 
-std::vector<fs::path> getInputFiles(const fs::path inputPath) {
-	std::vector<fs::path> result;
+void processFile(std::filesystem::path filePath) {
+	mio::mmap_source roMap(filePath);
 
-	for (const auto &entry : fs::directory_iterator(inputPath))
+	auto payload = GetPayload(roMap.data());
+
+	// TODO: implement
+}
+
+std::vector<std::filesystem::path> getInputFiles(const std::filesystem::path inputPath) {
+	std::vector<std::filesystem::path> result;
+
+	for (const auto &entry : std::filesystem::directory_iterator(inputPath))
 		if (entry.is_regular_file() && entry.file_size() > 0 && entry.path().extension() == TARGET_FILE_EXT)
 			result.push_back(entry.path());
 
@@ -19,15 +29,15 @@ void runEngine(const Config &config) {
 	auto inputFiles = getInputFiles(config.inputPath());
 
 	if (inputFiles.size() == 0) {
-		Logger::warn(std::format("Found 0 non-empty {} files to process. Exiting", TARGET_FILE_EXT));
+		Logger::warn(std::format("Found 0 non-empty {} files to process. Exiting.", TARGET_FILE_EXT));
 		return;
 	}
 
-	fs::create_directories(config.outputPath());
+	std::filesystem::create_directories(config.outputPath());
 
 	for (const auto &path : inputFiles) {
 		try {
-			// TODO: process file
+			processFile(path);
 		} catch (const std::exception &ex) {
 			Logger::error(std::format("[{}] Failed to process file: {}", path.string(), ex.what()));
 			continue;
