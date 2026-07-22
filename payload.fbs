@@ -4,7 +4,7 @@ struct TimeInterval {
 }
 
 table Slot {
-	id: uint;
+	id: uint (key);
 	group_id: uint;
 	capacity: uint;
 	week_offset: ubyte;

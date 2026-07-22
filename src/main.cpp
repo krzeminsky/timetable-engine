@@ -60,19 +60,66 @@ void processFile(const std::filesystem::path filePath) {
 	Highs highs;
 	highs.setOptionValue("output_flag", false);
 
-	auto paylaodGroups = payload->groups();
+	auto payloadGroups = payload->groups();
+
 	std::vector<HighsIdx> highsIndices;
 
-	for (const auto user : *payload->users()) {
+	// ! questionable memory usage but most constraints are done in one O(|Users| * |Groups| * |Slots|) loop
+	// ! if memory usage will be to high, switch to multiple O(...) loops
+	std::vector<double> rowLower;
+	std::vector<double> rowUpper;
+	std::vector<HighsInt> rowStart;
+	std::vector<HighsInt> rowVarIdx;
+	std::vector<double> rowValue;
+
+	std::map<int, std::vector<HighsInt>> slotCapacityConstraints;
+
+	auto payloadUsers = payload->users();
+	auto userCount = payloadUsers->size();
+
+	// * Constraint 1: User can be asigned to only 1 slot in a group
+	// * Constraint 2: Slot can have a max'Capacity' asigned users
+	// TODO:
+	// * Constraint 3: Users cannot be assigned to conflicting slots
+
+	for (size_t i = 0; i < userCount; i++) {
+		auto user = (*payloadUsers)[i];
 		auto userId = user->id();
 
 		for (const auto groupId : *user->group_ids()) {
-			auto group = paylaodGroups->LookupByKey(groupId);
+			// * C1
+			rowLower.push_back(1);
+			rowUpper.push_back(1);
+			rowStart.push_back(rowVarIdx.size());
 
-			for (const auto slotId : *group->slot_ids())
+			for (const auto slotId : *payloadGroups->LookupByKey(groupId)->slot_ids()) {
 				highsIndices.push_back({userId, slotId});
+
+				// * C1
+				rowVarIdx.push_back(i);
+				rowValue.push_back(1);
+
+				// * C2
+				slotCapacityConstraints[slotId].push_back(i);
+			}
 		}
 	}
+
+	// * C2
+	for (const auto slot : *payload->slots()) {
+		rowLower.push_back(-kHighsInf);
+		rowUpper.push_back(slot->capacity());
+		rowStart.push_back(rowVarIdx.size());
+
+		for (const auto varIdx : slotCapacityConstraints[slot->id()]) {
+			rowVarIdx.push_back(varIdx);
+			rowValue.push_back(1);
+		}
+	}
+
+	// !
+	rowStart.push_back(rowVarIdx.size());
+	// !
 
 	highsIndices.shrink_to_fit();
 	auto totalVariables = highsIndices.size();

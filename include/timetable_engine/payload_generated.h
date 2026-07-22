@@ -94,6 +94,12 @@ struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t id() const {
     return GetField<uint32_t>(VT_ID, 0);
   }
+  bool KeyCompareLessThan(const Slot * const o) const {
+    return id() < o->id();
+  }
+  int KeyCompareWithValue(uint32_t _id) const {
+    return static_cast<int>(id() > _id) - static_cast<int>(id() < _id);
+  }
   uint32_t group_id() const {
     return GetField<uint32_t>(VT_GROUP_ID, 0);
   }
@@ -425,11 +431,11 @@ inline ::flatbuffers::Offset<Payload> CreatePayload(
 inline ::flatbuffers::Offset<Payload> CreatePayloadDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     uint32_t version = 1,
-    const std::vector<::flatbuffers::Offset<Slot>> *slots = nullptr,
+    std::vector<::flatbuffers::Offset<Slot>> *slots = nullptr,
     std::vector<::flatbuffers::Offset<User>> *users = nullptr,
     const std::vector<UserPreference> *user_preferences = nullptr,
     std::vector<::flatbuffers::Offset<Group>> *groups = nullptr) {
-  auto slots__ = slots ? _fbb.CreateVector<::flatbuffers::Offset<Slot>>(*slots) : 0;
+  auto slots__ = slots ? _fbb.CreateVectorOfSortedTables<Slot>(slots) : 0;
   auto users__ = users ? _fbb.CreateVectorOfSortedTables<User>(users) : 0;
   auto user_preferences__ = user_preferences ? _fbb.CreateVectorOfStructs<UserPreference>(*user_preferences) : 0;
   auto groups__ = groups ? _fbb.CreateVectorOfSortedTables<Group>(groups) : 0;
