@@ -85,8 +85,8 @@ void processFile(const std::filesystem::path filePath) {
 	// TODO:
 	// * Constraint 3: Users cannot be assigned to conflicting slots
 
-	for (size_t i = 0; i < userCount; i++) {
-		auto user = (*payloadUsers)[i];
+	size_t currentIdx = 0;
+	for (const auto user : *payloadUsers) {
 		auto userId = user->id();
 
 		for (const auto groupId : *user->group_ids()) {
@@ -99,11 +99,13 @@ void processFile(const std::filesystem::path filePath) {
 				highsIndices.push_back({userId, slotId});
 
 				// * C1
-				rowVarIdx.push_back(i);
+				rowVarIdx.push_back(currentIdx);
 				rowValue.push_back(1);
 
 				// * C2
-				slotCapacityConstraints[slotId].push_back(i);
+				slotCapacityConstraints[slotId].push_back(currentIdx);
+
+				currentIdx++;
 			}
 		}
 	}
@@ -143,6 +145,8 @@ void processFile(const std::filesystem::path filePath) {
 	lp.sense_ = ObjSense::kMaximize;
 
 	highs.passModel(lp);
+
+	highs.addRows(rowLower.size(), rowLower.data(), rowUpper.data(), rowVarIdx.size(), rowStart.data(), rowVarIdx.data(), rowValue.data());
 }
 
 std::vector<std::filesystem::path> getInputFiles(const std::filesystem::path inputPath) {
