@@ -52,6 +52,9 @@ size_t findHighsIdx(const std::vector<HighsIdx> &vec, const size_t userId, const
 	return elCount;
 }
 
+// TODO: refactor into multiple functions
+// TODO: move functions into separate files to avoid clutter in main.cpp
+// TODO: ^ maybe encapsulate these functions in a class, *maybe*
 void processFile(const std::filesystem::path filePath) {
 	mio::mmap_source roMap(filePath);
 
