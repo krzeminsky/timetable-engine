@@ -3,7 +3,7 @@
 #include "payload_generated.h"
 #include <vector>
 
-namespace Engine {
+namespace engine {
 
 using SlotVector = flatbuffers::Vector<flatbuffers::Offset<Slot>>;
 
@@ -26,4 +26,4 @@ bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b);
 
 std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector *vecPtr);
 
-} // namespace Engine
+} // namespace engine

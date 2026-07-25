@@ -1,7 +1,9 @@
 #include <numeric>
 #include <timetable_engine/engine.hpp>
 
-bool Engine::doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
+namespace engine {
+
+bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
 	auto offsetA = a->week_offset();
 	auto periodA = a->week_period();
 
@@ -14,7 +16,7 @@ bool Engine::doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
 	return (std::gcd(periodA, periodB) == 0) ? (offsetA == offsetB) : ((offsetB - offsetA) % std::gcd(periodA, periodB) == 0);
 }
 
-std::set<std::pair<uint32_t, uint32_t>> Engine::getConflictingSlotPairs(const Engine::SlotVector *payloadSlots) {
+std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector *payloadSlots) {
 	std::vector<TimeIntervalEvent> events;
 
 	for (const auto slot : *payloadSlots) {
@@ -51,3 +53,5 @@ std::set<std::pair<uint32_t, uint32_t>> Engine::getConflictingSlotPairs(const En
 
 	return conflictingPairs;
 }
+
+} // namespace engine
