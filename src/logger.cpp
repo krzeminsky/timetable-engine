@@ -7,7 +7,7 @@ constexpr std::string_view Logger::getLevelTag(LogLevel level) {
 		return "[INFO]";
 	case LogLevel::WARN:
 		return "[WARN]";
-	case LogLevel::ERROR:
+	case LogLevel::ERR:
 		return "[ERROR]";
 	case LogLevel::FAIL:
 		return "[FAIL]";
@@ -29,7 +29,7 @@ void Logger::warn(std::string_view message) {
 }
 
 void Logger::error(std::string_view message) {
-	log(LogLevel::ERROR, message);
+	log(LogLevel::ERR, message);
 }
 
 void Logger::fail(std::string_view message) {

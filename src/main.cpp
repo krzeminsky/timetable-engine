@@ -85,7 +85,6 @@ void processFile(const std::filesystem::path filePath) {
 	// TODO:
 	// * Constraint 3: Users cannot be assigned to conflicting slots
 
-	size_t currentIdx = 0;
 	for (const auto user : *payloadUsers) {
 		auto userId = user->id();
 
@@ -96,16 +95,15 @@ void processFile(const std::filesystem::path filePath) {
 			rowStart.push_back(rowVarIdx.size());
 
 			for (const auto slotId : *payloadGroups->LookupByKey(groupId)->slot_ids()) {
+				const auto idx = rowVarIdx.size();
 				highsIndices.push_back({userId, slotId});
 
 				// * C1
-				rowVarIdx.push_back(currentIdx);
+				rowVarIdx.push_back(idx);
 				rowValue.push_back(1);
 
 				// * C2
-				slotCapacityConstraints[slotId].push_back(currentIdx);
-
-				currentIdx++;
+				slotCapacityConstraints[slotId].push_back(idx);
 			}
 		}
 	}

@@ -1,14 +1,14 @@
 struct TimeInterval {
 	start: ushort;
 	end: ushort;
+	week_offset: ubyte;
+	week_period: ubyte;
 }
 
 table Slot {
 	id: uint (key);
 	group_id: uint;
 	capacity: uint;
-	week_offset: ubyte;
-	week_gap: ubyte;
 	intervals: [TimeInterval];
 }
 

@@ -33,15 +33,21 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(2) TimeInterval FLATBUFFERS_FINAL_CLASS {
  private:
   uint16_t start_;
   uint16_t end_;
+  uint8_t week_offset_;
+  uint8_t week_period_;
 
  public:
   TimeInterval()
       : start_(0),
-        end_(0) {
+        end_(0),
+        week_offset_(0),
+        week_period_(0) {
   }
-  TimeInterval(uint16_t _start, uint16_t _end)
+  TimeInterval(uint16_t _start, uint16_t _end, uint8_t _week_offset, uint8_t _week_period)
       : start_(::flatbuffers::EndianScalar(_start)),
-        end_(::flatbuffers::EndianScalar(_end)) {
+        end_(::flatbuffers::EndianScalar(_end)),
+        week_offset_(::flatbuffers::EndianScalar(_week_offset)),
+        week_period_(::flatbuffers::EndianScalar(_week_period)) {
   }
   uint16_t start() const {
     return ::flatbuffers::EndianScalar(start_);
@@ -49,8 +55,14 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(2) TimeInterval FLATBUFFERS_FINAL_CLASS {
   uint16_t end() const {
     return ::flatbuffers::EndianScalar(end_);
   }
+  uint8_t week_offset() const {
+    return ::flatbuffers::EndianScalar(week_offset_);
+  }
+  uint8_t week_period() const {
+    return ::flatbuffers::EndianScalar(week_period_);
+  }
 };
-FLATBUFFERS_STRUCT_END(TimeInterval, 4);
+FLATBUFFERS_STRUCT_END(TimeInterval, 6);
 
 FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(4) UserPreference FLATBUFFERS_FINAL_CLASS {
  private:
@@ -87,9 +99,7 @@ struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ID = 4,
     VT_GROUP_ID = 6,
     VT_CAPACITY = 8,
-    VT_WEEK_OFFSET = 10,
-    VT_WEEK_GAP = 12,
-    VT_INTERVALS = 14
+    VT_INTERVALS = 10
   };
   uint32_t id() const {
     return GetField<uint32_t>(VT_ID, 0);
@@ -106,12 +116,6 @@ struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t capacity() const {
     return GetField<uint32_t>(VT_CAPACITY, 0);
   }
-  uint8_t week_offset() const {
-    return GetField<uint8_t>(VT_WEEK_OFFSET, 0);
-  }
-  uint8_t week_gap() const {
-    return GetField<uint8_t>(VT_WEEK_GAP, 0);
-  }
   const ::flatbuffers::Vector<const TimeInterval *> *intervals() const {
     return GetPointer<const ::flatbuffers::Vector<const TimeInterval *> *>(VT_INTERVALS);
   }
@@ -121,8 +125,6 @@ struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint32_t>(verifier, VT_ID, 4) &&
            VerifyField<uint32_t>(verifier, VT_GROUP_ID, 4) &&
            VerifyField<uint32_t>(verifier, VT_CAPACITY, 4) &&
-           VerifyField<uint8_t>(verifier, VT_WEEK_OFFSET, 1) &&
-           VerifyField<uint8_t>(verifier, VT_WEEK_GAP, 1) &&
            VerifyOffset(verifier, VT_INTERVALS) &&
            verifier.VerifyVector(intervals()) &&
            verifier.EndTable();
@@ -141,12 +143,6 @@ struct SlotBuilder {
   }
   void add_capacity(uint32_t capacity) {
     fbb_.AddElement<uint32_t>(Slot::VT_CAPACITY, capacity, 0);
-  }
-  void add_week_offset(uint8_t week_offset) {
-    fbb_.AddElement<uint8_t>(Slot::VT_WEEK_OFFSET, week_offset, 0);
-  }
-  void add_week_gap(uint8_t week_gap) {
-    fbb_.AddElement<uint8_t>(Slot::VT_WEEK_GAP, week_gap, 0);
   }
   void add_intervals(::flatbuffers::Offset<::flatbuffers::Vector<const TimeInterval *>> intervals) {
     fbb_.AddOffset(Slot::VT_INTERVALS, intervals);
@@ -167,16 +163,12 @@ inline ::flatbuffers::Offset<Slot> CreateSlot(
     uint32_t id = 0,
     uint32_t group_id = 0,
     uint32_t capacity = 0,
-    uint8_t week_offset = 0,
-    uint8_t week_gap = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<const TimeInterval *>> intervals = 0) {
   SlotBuilder builder_(_fbb);
   builder_.add_intervals(intervals);
   builder_.add_capacity(capacity);
   builder_.add_group_id(group_id);
   builder_.add_id(id);
-  builder_.add_week_gap(week_gap);
-  builder_.add_week_offset(week_offset);
   return builder_.Finish();
 }
 
@@ -185,8 +177,6 @@ inline ::flatbuffers::Offset<Slot> CreateSlotDirect(
     uint32_t id = 0,
     uint32_t group_id = 0,
     uint32_t capacity = 0,
-    uint8_t week_offset = 0,
-    uint8_t week_gap = 0,
     const std::vector<TimeInterval> *intervals = nullptr) {
   auto intervals__ = intervals ? _fbb.CreateVectorOfStructs<TimeInterval>(*intervals) : 0;
   return CreateSlot(
@@ -194,8 +184,6 @@ inline ::flatbuffers::Offset<Slot> CreateSlotDirect(
       id,
       group_id,
       capacity,
-      week_offset,
-      week_gap,
       intervals__);
 }
 
