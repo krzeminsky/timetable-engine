@@ -1,3 +1,4 @@
+#include <map>
 #include <numeric>
 #include <timetable_engine/engine.hpp>
 
@@ -16,7 +17,10 @@ bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
 	return (std::gcd(periodA, periodB) == 0) ? (offsetA == offsetB) : ((offsetB - offsetA) % std::gcd(periodA, periodB) == 0);
 }
 
-std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector *payloadSlots) {
+std::tuple<
+	std::map<uint32_t, std::set<uint32_t>>,
+	std::set<uint32_t>>
+getSlotConflictMap(const SlotVector *payloadSlots) {
 	std::vector<TimeIntervalEvent> events;
 
 	for (const auto slot : *payloadSlots) {
@@ -30,8 +34,10 @@ std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector
 
 	std::sort(events.begin(), events.end());
 
-	std::set<std::pair<uint32_t, uint32_t>> conflictingPairs;
 	std::set<std::pair<uint32_t, const TimeInterval *>> active;
+
+	std::set<uint32_t> conflictingSlots;
+	std::map<uint32_t, std::set<uint32_t>> conflictMap;
 
 	for (const auto &ev : events) {
 		if (!ev.isStart) {
@@ -42,16 +48,19 @@ std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector
 		for (const auto &[slotId, intervalPtr] : active) {
 			if (ev.slotId != slotId && doCyclesIntersect(ev.intervalPtr, intervalPtr)) {
 				if (ev.slotId < slotId)
-					conflictingPairs.insert({ev.slotId, slotId});
+					conflictMap[ev.slotId].insert(slotId);
 				else
-					conflictingPairs.insert({slotId, ev.slotId});
+					conflictMap[slotId].insert(ev.slotId);
+
+				conflictingSlots.insert(slotId);
+				conflictingSlots.insert(ev.slotId);
 			}
 		}
 
 		active.insert({ev.slotId, ev.intervalPtr});
 	}
 
-	return conflictingPairs;
+	return {std::move(conflictMap), std::move(conflictingSlots)};
 }
 
 } // namespace engine

@@ -22,10 +22,16 @@ struct ModelConstraintsData {
 	void pushStart(HighsInt);
 	void pushVarIdx(HighsInt);
 	void pushValue(double);
+	void shrink();
 };
 
 struct MatrixIdx {
 	uint32_t userId;
+	uint32_t slotId;
+};
+
+struct SlotVariableIdx {
+	size_t variableIdx;
 	uint32_t slotId;
 };
 

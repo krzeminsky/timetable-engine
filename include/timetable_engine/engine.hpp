@@ -1,6 +1,7 @@
 #pragma once
 
 #include "payload_generated.h"
+#include <map>
 #include <vector>
 
 namespace engine {
@@ -24,6 +25,9 @@ struct TimeIntervalEvent {
 
 bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b);
 
-std::set<std::pair<uint32_t, uint32_t>> getConflictingSlotPairs(const SlotVector *vecPtr);
+std::tuple<
+	std::map<uint32_t, std::set<uint32_t>>,
+	std::set<uint32_t>>
+getSlotConflictMap(const SlotVector *vecPtr);
 
 } // namespace engine
