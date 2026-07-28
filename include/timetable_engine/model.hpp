@@ -1,59 +1,5 @@
 #pragma once
 
-/*
-#include "highs.h"
-#include "payload_generated.h"
-#include <tuple>
-#include <vector>
-
-namespace model {
-
-using UserPrefsVector = flatbuffers::Vector<flatbuffers::Offset<UserPreference>>;
-
-struct ModelConstraintsData {
-	std::vector<double> rowLower;
-	std::vector<double> rowUpper;
-	std::vector<HighsInt> rowStart;
-	std::vector<HighsInt> rowVarIdx;
-	std::vector<double> rowValue;
-
-	size_t rowVarSize() const;
-	void pushLower(double);
-	void pushUpper(double);
-	void pushStart(HighsInt);
-	void pushVarIdx(HighsInt);
-	void pushValue(double);
-	void shrink();
-};
-
-struct MatrixIdx {
-	uint32_t userId;
-	uint32_t slotId;
-};
-
-class ModelVariables {
-  private:
-	std::vector<MatrixIdx> _indices;
-
-  public:
-	void add(uint32_t userId, uint32_t slotId);
-
-	size_t findIdx(uint32_t userId, uint32_t slotId) const;
-
-	const MatrixIdx &get(size_t idx) const;
-
-	size_t size() const;
-
-	void shrink();
-};
-
-std::tuple<ModelVariables, ModelConstraintsData> getModelData(const Payload *payload);
-
-HighsLp buildModel(const UserPrefsVector *userPrefsVec, const ModelVariables &variables, ModelConstraintsData &&constraintsData);
-
-} // namespace model
- */
-
 #include "highs.h"
 #include "payload_generated.h"
 #include <optional>
@@ -110,19 +56,20 @@ class UpperBoundedConstraint : public Constraint {
 class VirtualModelVariablesMap {
   private:
 	std::vector<HighsInt> _offsets;
-	std::unordered_map<types::FBID, const types::FBIntVector *> _groupSlots;
 
 	std::size_t _varCount;
-	const types::UserVector *_usersPtr;
+	std::size_t _userGroupPairCount;
+	const Payload *_payloadPtr;
 
   public:
 	VirtualModelVariablesMap(const Payload *payloadPtr);
 
-	HighsInt getVarIdx(const types::FBID userId, const types::FBID slotId);
+	HighsInt getVarIdx(const types::FBID userId, const types::FBID slotId) const;
 
 	std::size_t size() const;
+	std::size_t userGroupPairCount() const;
 };
 
-std::vector<std::unique_ptr<Constraint>> buildConstraints(const Payload *payloadPtr, const size_t variablesCount);
+std::vector<std::unique_ptr<Constraint>> buildConstraints(const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
 
 } // namespace model

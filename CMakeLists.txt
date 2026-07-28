@@ -5,9 +5,7 @@ set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(${PROJECT_NAME} src/main.cpp src/config.cpp src/logger.cpp src/engine.cpp
-	src/model/model_variables.cpp src/model/model_processing.cpp src/model/constraints.cpp
-	src/model/variables.cpp)
+add_executable(${PROJECT_NAME} src/main.cpp src/config.cpp src/logger.cpp src/engine.cpp src/model/constraints.cpp src/model/variables.cpp)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 include(FetchContent)

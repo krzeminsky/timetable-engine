@@ -1,3 +1,5 @@
+#include <memory>
+#include <timetable_engine/engine.hpp>
 #include <timetable_engine/model.hpp>
 
 namespace model {
@@ -81,6 +83,76 @@ void UpperBoundedConstraint::addToModel(Highs &highs) {
 		_startIndices.data(),
 		_rowVarIdx.data(),
 		values.data());
+}
+
+// #####################################
+// #####################################
+// #####################################
+
+std::vector<std::unique_ptr<Constraint>> buildConstraints(const Payload *payloadPtr, const VirtualModelVariablesMap &variables) {
+	auto singleSlotPerGroupConstr = std::make_unique<UniformConstraint>(1, 1, variables.userGroupPairCount(), variables.size());
+
+	auto payloadGroups = payloadPtr->groups();
+
+	std::unordered_map<types::FBID, std::vector<HighsInt>> slotCapcityVariables;
+	slotCapcityVariables.reserve(payloadPtr->slots()->size());
+
+	auto slotConflictConstr = std::make_unique<UniformConstraint>(-kHighsInf, 1);
+
+	auto [slotConflictMap, conflictSlots] = engine::getSlotConflictMap(payloadPtr->slots());
+
+	std::set<types::FBID> userConflictSlots;
+
+	std::size_t currentVarIdx = 0;
+	for (const auto user : *payloadPtr->users()) {
+		userConflictSlots.clear();
+		auto userId = user->id();
+
+		for (const auto groupId : *user->group_ids()) {
+			singleSlotPerGroupConstr->addRow();
+
+			for (const auto slotId : *payloadGroups->LookupByKey(groupId)->slot_ids()) {
+				singleSlotPerGroupConstr->addVar(currentVarIdx);
+
+				slotCapcityVariables[slotId].push_back(currentVarIdx);
+
+				currentVarIdx++;
+
+				if (conflictSlots.contains(slotId))
+					userConflictSlots.insert(slotId);
+			}
+		}
+
+		for (const auto slotId : userConflictSlots) {
+			if (!slotConflictMap.contains(slotId))
+				continue;
+
+			slotConflictConstr->addRow();
+			slotConflictConstr->addVar(variables.getVarIdx(userId, slotId));
+
+			for (const auto otherSlotId : slotConflictMap.at(slotId))
+				if (userConflictSlots.contains(otherSlotId))
+					slotConflictConstr->addVar(variables.getVarIdx(userId, slotId));
+		}
+	}
+
+	auto slotCapacityConstr = std::make_unique<UpperBoundedConstraint>(payloadPtr->slots()->size(), variables.size());
+
+	for (const auto slot : *payloadPtr->slots()) {
+		slotCapacityConstr->addRow(slot->capacity());
+
+		for (const auto varIdx : slotCapcityVariables.at(slot->id()))
+			slotCapacityConstr->addVar(varIdx);
+	}
+
+	std::vector<std::unique_ptr<Constraint>> result;
+	result.reserve(3);
+
+	result.push_back(std::move(singleSlotPerGroupConstr));
+	result.push_back(std::move(slotCapacityConstr));
+	result.push_back(std::move(slotConflictConstr));
+
+	return result;
 }
 
 } // namespace model
