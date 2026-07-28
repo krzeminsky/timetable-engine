@@ -63,4 +63,20 @@ getSlotConflictMap(const SlotVector *payloadSlots) {
 	return {std::move(conflictMap), std::move(conflictingSlots)};
 }
 
+size_t getVariableCount(const Payload *payloadPtr) {
+	size_t res = 0;
+
+	std::unordered_map<uint32_t, uint32_t> groupSlotCount;
+	groupSlotCount.reserve(payloadPtr->groups()->size());
+
+	for (const auto group : *payloadPtr->groups())
+		groupSlotCount[group->id()] = group->slot_ids()->size();
+
+	for (const auto user : *payloadPtr->users())
+		for (const auto groupId : *user->group_ids())
+			res += groupSlotCount[groupId];
+
+	return res;
+}
+
 } // namespace engine

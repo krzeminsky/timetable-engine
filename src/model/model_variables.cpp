@@ -1,3 +1,4 @@
+/*
 #include <timetable_engine/model.hpp>
 
 namespace model {
@@ -50,3 +51,4 @@ size_t ModelVariables::size() const { return this->_indices.size(); }
 void ModelVariables::shrink() { this->_indices.shrink_to_fit(); }
 
 } // namespace model
+ */

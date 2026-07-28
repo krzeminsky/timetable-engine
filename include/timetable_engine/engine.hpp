@@ -30,4 +30,6 @@ std::tuple<
 	std::set<uint32_t>>
 getSlotConflictMap(const SlotVector *vecPtr);
 
+size_t getVariableCount(const Payload *payloadPtr);
+
 } // namespace engine

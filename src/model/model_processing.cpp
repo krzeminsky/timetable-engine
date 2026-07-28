@@ -1,3 +1,4 @@
+/*
 #include <timetable_engine/engine.hpp>
 #include <timetable_engine/model.hpp>
 
@@ -118,3 +119,4 @@ HighsLp buildModel(const UserPrefsVector *userPrefsVec, const ModelVariables &va
 }
 
 } // namespace model
+ */
