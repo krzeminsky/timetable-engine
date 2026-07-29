@@ -2,6 +2,7 @@
 
 #include "highs.h"
 #include "payload_generated.h"
+#include <generator>
 #include <optional>
 #include <timetable_engine/types.hpp>
 #include <vector>
@@ -70,7 +71,7 @@ class VirtualModelVariablesMap {
 	VirtualModelVariablesMap(const Payload *payloadPtr);
 
 	HighsInt getVarIdx(const types::FBID userId, const types::FBID slotId) const;
-	HighsVariable getVar(const std::size_t idx) const;
+	std::generator<HighsVariable> getChosenVariables(const std::vector<double> &columns) const;
 
 	std::size_t size() const;
 	std::size_t userGroupPairCount() const;

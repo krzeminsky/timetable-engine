@@ -18,7 +18,9 @@ void writeResult(
 	const std::filesystem::path &outputPath,
 	const std::vector<double> &columns,
 	const Payload *payloadPtr,
-	const std::size_t varCount) {
+	const model::VirtualModelVariablesMap &variables) {
+
+	auto varCount = variables.userGroupPairCount();
 
 	flatbuffers::FlatBufferBuilder builder(64 + (varCount * sizeof(Assignment)));
 
@@ -27,32 +29,10 @@ void writeResult(
 		varCount,
 		&rawAssignments);
 
-	auto payloadGroups = payloadPtr->groups();
-
 	size_t currentAssignmentIdx = 0;
-	size_t currentColIdx = 0;
-	for (const auto user : *payloadPtr->users()) {
-		auto userId = user->id();
-
-		for (const auto groupId : *user->group_ids()) {
-			auto begIdx = currentColIdx;
-			auto groupSlotIds = payloadGroups->LookupByKey(groupId)->slot_ids();
-
-			for (const auto slotId : *groupSlotIds) {
-				if (columns[currentColIdx] > 0.5) {
-					rawAssignments[currentAssignmentIdx] = Assignment(userId, slotId);
-					currentAssignmentIdx++;
-
-					// * Due to single-slot-per-group constraint we don't need to check the rest of the slots
-					// * because we know that they were not chosen
-					currentColIdx = begIdx + groupSlotIds->size();
-
-					break;
-				}
-
-				currentColIdx++;
-			}
-		}
+	for (const auto var : variables.getChosenVariables(columns)) {
+		rawAssignments[currentAssignmentIdx] = Assignment(var.userId, var.slotId);
+		currentAssignmentIdx++;
 	}
 
 	OutputBuilder outputBuilder(builder);
@@ -95,7 +75,7 @@ void processFile(const std::filesystem::path filePath, const std::filesystem::pa
 	const HighsSolution &solution = highs.getSolution();
 	const std::vector<double> &solutionColumns = solution.col_value;
 
-	writeResult(outputPath, solutionColumns, payload, variables.userGroupPairCount());
+	writeResult(outputPath, solutionColumns, payload, variables);
 }
 
 std::vector<std::filesystem::path> getInputFiles(const std::filesystem::path inputPath) {

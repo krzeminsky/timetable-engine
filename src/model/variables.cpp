@@ -47,30 +47,28 @@ HighsInt VirtualModelVariablesMap::getVarIdx(const types::FBID userId, const typ
 	return -1;
 }
 
-HighsVariable VirtualModelVariablesMap::getVar(const std::size_t targetIdx) const {
-	auto it = std::lower_bound(_offsets.begin(), _offsets.end(), targetIdx);
+std::generator<HighsVariable> VirtualModelVariablesMap::getChosenVariables(const std::vector<double> &columns) const {
+	auto payloadGroups = _payloadPtr->groups();
 
-	if (it == _offsets.end())
-		return {-1, -1};
+	std::size_t currentColIdx = 0;
+	for (const auto user : *_payloadPtr->users()) {
+		auto userId = user->id();
 
-	auto idx = std::distance(_offsets.begin(), it);
-	auto user = (*_payloadPtr->users())[idx];
+		for (const auto groupId : *user->group_ids()) {
+			auto begIdx = currentColIdx;
+			auto groupSlotIds = payloadGroups->LookupByKey(groupId)->slot_ids();
 
-	auto currentIdx = _offsets[idx];
-	for (const auto groupId : *user->group_ids()) {
-		auto group = _payloadPtr->groups()->LookupByKey(groupId);
-		auto slotCount = group->slot_ids()->size();
+			for (const auto slotId : *groupSlotIds) {
+				if (columns[currentColIdx] > 0.5) {
+					co_yield {userId, slotId};
 
-		if (currentIdx + slotCount <= targetIdx) {
-			currentIdx += slotCount;
-			continue;
-		}
+					currentColIdx = begIdx + groupSlotIds->size();
 
-		for (const auto slotId : *group->slot_ids()) {
-			if (currentIdx == targetIdx)
-				return {user->id(), slotId};
+					break;
+				}
 
-			currentIdx++;
+				currentColIdx++;
+			}
 		}
 	}
 }
