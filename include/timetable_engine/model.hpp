@@ -70,6 +70,10 @@ class VirtualModelVariablesMap {
 	std::size_t userGroupPairCount() const;
 };
 
-std::vector<std::unique_ptr<Constraint>> buildConstraints(const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
+using ConstraintPtr = std::unique_ptr<Constraint>;
+
+std::vector<ConstraintPtr> buildConstraints(const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
+
+void buildModel(Highs &highs, const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
 
 } // namespace model
