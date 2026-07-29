@@ -53,6 +53,11 @@ class UpperBoundedConstraint : public Constraint {
 	void addRow(double upperBound);
 };
 
+struct HighsVariable {
+	types::FBID userId;
+	types::FBID slotId;
+};
+
 class VirtualModelVariablesMap {
   private:
 	std::vector<HighsInt> _offsets;
@@ -65,6 +70,7 @@ class VirtualModelVariablesMap {
 	VirtualModelVariablesMap(const Payload *payloadPtr);
 
 	HighsInt getVarIdx(const types::FBID userId, const types::FBID slotId) const;
+	HighsVariable getVar(const std::size_t idx) const;
 
 	std::size_t size() const;
 	std::size_t userGroupPairCount() const;

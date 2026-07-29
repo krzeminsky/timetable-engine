@@ -1,0 +1,11 @@
+struct Assignment {
+	user_id: uint;
+	slot_id: uint;
+}
+
+table Output {
+	version: uint = 1;
+	result: [Assignment];
+}
+
+root_type Output;

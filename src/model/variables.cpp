@@ -47,6 +47,34 @@ HighsInt VirtualModelVariablesMap::getVarIdx(const types::FBID userId, const typ
 	return -1;
 }
 
+HighsVariable VirtualModelVariablesMap::getVar(const std::size_t targetIdx) const {
+	auto it = std::lower_bound(_offsets.begin(), _offsets.end(), targetIdx);
+
+	if (it == _offsets.end())
+		return {-1, -1};
+
+	auto idx = std::distance(_offsets.begin(), it);
+	auto user = (*_payloadPtr->users())[idx];
+
+	auto currentIdx = _offsets[idx];
+	for (const auto groupId : *user->group_ids()) {
+		auto group = _payloadPtr->groups()->LookupByKey(groupId);
+		auto slotCount = group->slot_ids()->size();
+
+		if (currentIdx + slotCount <= targetIdx) {
+			currentIdx += slotCount;
+			continue;
+		}
+
+		for (const auto slotId : *group->slot_ids()) {
+			if (currentIdx == targetIdx)
+				return {user->id(), slotId};
+
+			currentIdx++;
+		}
+	}
+}
+
 std::size_t VirtualModelVariablesMap::size() const {
 	return _varCount;
 }
