@@ -1,12 +1,11 @@
 #pragma once
 
-#include "payload_generated.h"
 #include <map>
+#include <timetable_engine/payload_generated.h>
+#include <timetable_engine/types.hpp>
 #include <vector>
 
 namespace engine {
-
-using SlotVector = flatbuffers::Vector<flatbuffers::Offset<Slot>>;
 
 struct TimeIntervalEvent {
 	const TimeInterval *intervalPtr;
@@ -26,8 +25,8 @@ struct TimeIntervalEvent {
 bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b);
 
 std::tuple<
-	std::map<uint32_t, std::set<uint32_t>>,
-	std::set<uint32_t>>
-getSlotConflictMap(const SlotVector *vecPtr);
+	std::map<types::FBID, std::set<types::FBID>>,
+	std::set<types::FBID>>
+getSlotConflictMap(const types::SlotVector *vecPtr);
 
 } // namespace engine

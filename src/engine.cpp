@@ -1,4 +1,3 @@
-#include <map>
 #include <numeric>
 #include <timetable_engine/engine.hpp>
 
@@ -18,9 +17,9 @@ bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
 }
 
 std::tuple<
-	std::map<uint32_t, std::set<uint32_t>>,
-	std::set<uint32_t>>
-getSlotConflictMap(const SlotVector *payloadSlots) {
+	std::map<types::FBID, std::set<types::FBID>>,
+	std::set<types::FBID>>
+getSlotConflictMap(const types::SlotVector *payloadSlots) {
 	std::vector<TimeIntervalEvent> events;
 
 	for (const auto slot : *payloadSlots) {
@@ -34,10 +33,10 @@ getSlotConflictMap(const SlotVector *payloadSlots) {
 
 	std::sort(events.begin(), events.end());
 
-	std::set<std::pair<uint32_t, const TimeInterval *>> active;
+	std::set<std::pair<types::FBID, const TimeInterval *>> active;
 
-	std::set<uint32_t> conflictingSlots;
-	std::map<uint32_t, std::set<uint32_t>> conflictMap;
+	std::set<types::FBID> conflictingSlots;
+	std::map<types::FBID, std::set<types::FBID>> conflictMap;
 
 	for (const auto &ev : events) {
 		if (!ev.isStart) {
