@@ -5,10 +5,6 @@ set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(${PROJECT_NAME} src/main.cpp src/config.cpp src/logger.cpp src/engine.cpp src/model/constraints.cpp src/model/variables.cpp
-	src/model/builder.cpp)
-target_include_directories(${PROJECT_NAME} PRIVATE include)
-
 include(FetchContent)
 
 FetchContent_Declare(
@@ -44,9 +40,37 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(mio)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_Declare(
+	googletest
+	GIT_REPOSITORY https://github.com/google/googletest.git
+	GIT_TAG v1.17.0
+)
+
+FetchContent_MakeAvailable(googletest)
+
+add_library(${PROJECT_NAME}_lib STATIC
+	src/config.cpp
+	src/engine.cpp
+	src/logger.cpp
+	src/model/builder.cpp
+	src/model/constraints.cpp
+	src/model/variables.cpp
+)
+
+target_include_directories(${PROJECT_NAME}_lib PUBLIC include)
+
+target_link_libraries(${PROJECT_NAME}_lib PUBLIC
 	argparse::argparse
 	highs::highs
 	flatbuffers
 	mio::mio
 )
+
+add_executable(${PROJECT_NAME} src/main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
+
+enable_testing()
+include(GoogleTest)
+
+add_subdirectory(tests)

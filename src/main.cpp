@@ -48,7 +48,7 @@ void writeResult(
 }
 
 void processFile(const std::filesystem::path filePath, const std::filesystem::path outputPath) {
-	mio::mmap_source roMap(filePath);
+	mio::mmap_source roMap(filePath.string());
 
 	auto payload = GetPayload(roMap.data());
 	auto variables = model::VirtualModelVariablesMap(payload);

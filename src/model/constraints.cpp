@@ -12,7 +12,7 @@ void Constraint::addVar(HighsInt varIdx) {
 // #####################################
 // #####################################
 
-UniformConstraint::UniformConstraint(double lowerBound, double upperBound, std::optional<size_t> rowCount = std::nullopt, std::optional<size_t> varCount = std::nullopt) {
+UniformConstraint::UniformConstraint(double lowerBound, double upperBound, std::optional<size_t> rowCount, std::optional<size_t> varCount) {
 	_lowerBound = lowerBound;
 	_upperBound = upperBound;
 
@@ -50,7 +50,7 @@ void UniformConstraint::addToModel(Highs &highs) {
 // #####################################
 // #####################################
 
-UpperBoundedConstraint::UpperBoundedConstraint(std::optional<size_t> rowCount = std::nullopt, std::optional<size_t> varCount = std::nullopt) {
+UpperBoundedConstraint::UpperBoundedConstraint(std::optional<size_t> rowCount, std::optional<size_t> varCount) {
 	if (rowCount.has_value()) {
 		auto count = rowCount.value();
 
