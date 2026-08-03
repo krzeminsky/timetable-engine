@@ -132,7 +132,7 @@ std::vector<std::unique_ptr<Constraint>> buildConstraints(const Payload *payload
 
 			for (const auto otherSlotId : slotConflictMap.at(slotId))
 				if (userConflictSlots.contains(otherSlotId))
-					slotConflictConstr->addVar(variables.getVarIdx(userId, slotId));
+					slotConflictConstr->addVar(variables.getVarIdx(userId, otherSlotId));
 		}
 	}
 
