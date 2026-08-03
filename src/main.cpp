@@ -11,6 +11,9 @@
 #include <timetable_engine/payload_generated.h>
 #include <vector>
 
+#include <timetable_engine/refactored/constraints.hpp>
+#include <timetable_engine/refactored/model.hpp>
+
 inline constexpr std::string_view TARGET_FILE_EXT = ".ttinput";
 inline constexpr std::string_view OUTPUT_FILE_EXT = ".ttoutput";
 
