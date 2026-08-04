@@ -56,6 +56,9 @@ add_library(${PROJECT_NAME}_lib STATIC
 	src/model/builder.cpp
 	src/model/constraints.cpp
 	src/model/variables.cpp
+	src/refactored/constraints.cpp
+	src/refactored/model.cpp
+	src/refactored/time.cpp
 )
 
 target_include_directories(${PROJECT_NAME}_lib PUBLIC include)
