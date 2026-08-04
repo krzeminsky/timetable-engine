@@ -14,34 +14,39 @@ struct ConstraintsData {
 	std::unique_ptr<double[]> varCoefficients;
 	std::unique_ptr<HighsInt[]> startIndices;
 
-	ConstraintsData(std::size_t rowCount, std::size_t varCount);
+	std::size_t rowCount;
+	std::size_t varCount;
+
+	ConstraintsData(std::size_t _rowCount, std::size_t _varCount);
 };
 
-struct ConstraintsDataView {
-	std::span<double> lowerBounds;
-	std::span<double> upperBounds;
-	std::span<HighsInt> varIndices;
-	std::span<double> varCoefficients;
-	std::span<HighsInt> startIndices;
+struct ConstraintViewOffset {
+	std::size_t rowOffset;
+	std::size_t rowSize;
+	std::size_t varOffset;
+	std::size_t varSize;
 };
 
 class ConstraintView {
   private:
-	ConstraintsDataView _data;
-
 	std::size_t _currentRow;
 	std::size_t _currentVariable;
 
+	std::span<double> _lowerBounds;
+	std::span<double> _upperBounds;
+	std::span<HighsInt> _varIndices;
+	std::span<double> _varCoefficients;
+	std::span<HighsInt> _startIndices;
+
   public:
-	ConstraintView(ConstraintsDataView data) : _data(data) {}
+	ConstraintView(const ConstraintsData &data);
+	ConstraintView(const ConstraintView &root, ConstraintViewOffset offset);
 
 	void addRowWithLowerBound(double lowerBound);
 	void addRowWithUpperBound(double upperBound);
 	void addRow(double lowerBound, double upperBound);
 
 	void addVariable(HighsInt idx, double coefficient);
-
-	const ConstraintsDataView &getView() const { return _data; }
 };
 
 } // namespace tt
