@@ -41,46 +41,64 @@ SlotConflictMap Model::getSlotConflictMap() const {
 	return conflictMap;
 }
 
-SlotConflictModelData Model::getUserSlotConflictData(const SlotConflictMap &conflictMap, std::span<const tt::FBID> data) const {
-	std::size_t varCount = 0;
-	std::size_t rowCount = 0;
-
+void Model::addUserSlotConflictData(std::span<const tt::FBID> data) {
 	for (auto currentIt = data.begin(); currentIt != data.end(); currentIt++) {
 		const auto slotId = *currentIt;
 
-		if (!conflictMap.contains(slotId))
+		if (!_slotConflictMap.contains(slotId))
 			continue;
 
-		auto startingVarCount = varCount;
+		_conflictingSlotsRowCount++;
+		_conflictingSlotsVarCount++;
 
 		auto it = currentIt;
-		for (const auto conflictingSlotId : conflictMap.at(slotId)) {
+		for (const auto conflictingSlotId : _slotConflictMap.at(slotId)) {
 			it = std::lower_bound(it, data.end(), conflictingSlotId);
 
 			if (it == data.end())
 				break;
 
 			if (*it == conflictingSlotId)
-				varCount++;
-		}
-
-		// * if >0 variables where added then we create the row and add (currentIt) to the row
-		if (varCount != startingVarCount) {
-			rowCount++;
-			varCount++;
+				_conflictingSlotsVarCount++;
 		}
 	}
+}
 
-	return {varCount, rowCount};
+void Model::addUserSlotConflictRow(ConstraintView &view, std::span<const std::pair<tt::FBID, HighsInt>> data) const {
+	for (auto currentIt = data.begin(); currentIt != data.end(); currentIt++) {
+		const auto item = *currentIt;
+
+		if (!_slotConflictMap.contains(item.first))
+			continue;
+
+		view.addRowWithUpperBound(1);
+		view.addVariable(item.second, 1);
+
+		auto it = currentIt;
+		for (const auto conflictingSlotId : _slotConflictMap.at(item.first)) {
+			it = std::lower_bound(it, data.end(), conflictingSlotId);
+
+			if (it == data.end())
+				break;
+
+			if (it->first == conflictingSlotId)
+				view.addVariable(it->second, 1);
+		}
+	}
 }
 
 Model::Model(const Payload &payload)
-	: _payload(payload), _idxOffsets(std::make_unique_for_overwrite<HighsInt[]>(payload.users()->size())) {
+	: _payload(payload),
+	  _idxOffsets(std::make_unique_for_overwrite<HighsInt[]>(payload.users()->size())),
+	  _slotVarOffsets(std::make_unique_for_overwrite<HighsInt[]>(payload.slots()->size())) {
 
 	const auto &payloadGroups = *payload.groups();
 
-	auto slotConflictMap = getSlotConflictMap();
+	_slotConflictMap = getSlotConflictMap();
 	std::vector<tt::FBID> userSlotIds;
+
+	std::unordered_map<tt::FBID, HighsInt> slotUserPairCount;
+	slotUserPairCount.reserve(payload.slots()->size());
 
 	for (const auto &&[i, userPtr] : std::views::enumerate(*payload.users())) {
 		const auto &user = *userPtr;
@@ -94,15 +112,22 @@ Model::Model(const Payload &payload)
 
 			_varCount += group.slot_ids()->size();
 			userSlotIds.insert(userSlotIds.end(), slotIds.begin(), slotIds.end());
+
+			for (const auto slotId : slotIds)
+				slotUserPairCount[slotId]++;
 		}
 
 		std::sort(userSlotIds.begin(), userSlotIds.end());
 
-		auto slotConflictData = getUserSlotConflictData(slotConflictMap, userSlotIds);
-		_conflictingSlotsRowCount += slotConflictData.rowCount;
-		_conflictingSlotsVarCount += slotConflictData.varCount;
+		addUserSlotConflictData(userSlotIds);
 
 		userSlotIds.clear();
+	}
+
+	HighsInt currentOffset = 0;
+	for (const auto slot : *payload.slots()) {
+		_slotVarOffsets[currentOffset];
+		currentOffset += slotUserPairCount[slot->id()];
 	}
 }
 
@@ -133,12 +158,11 @@ HighsInt Model::getVarIdx(tt::FBID userId, tt::FBID slotId) const {
 	return -1;
 }
 
-HighsInt Model::getVarIdx(const UserPreference &userPreference) const {
-	return getVarIdx(userPreference.user_id(), userPreference.slot_id());
-}
-
-std::generator<HighsVariable> Model::getChosenVariables(std::span<const double> columns) const {
+std::vector<HighsVariable> Model::getChosenVariables(std::span<const double> columns) const {
 	const auto &payloadGroups = *_payload.groups();
+
+	std::vector<HighsVariable> result;
+	result.reserve(_userGroupPairCount);
 
 	std::size_t currentColIdx = 0;
 	for (const auto user : *_payload.users()) {
@@ -150,7 +174,7 @@ std::generator<HighsVariable> Model::getChosenVariables(std::span<const double> 
 
 			for (const auto slotId : groupSlotIds) {
 				if (columns[currentColIdx] > 0.5) {
-					co_yield {userId, slotId};
+					result.push_back({userId, slotId});
 
 					currentColIdx = begIdx + groupSlotIds.size();
 
@@ -161,6 +185,72 @@ std::generator<HighsVariable> Model::getChosenVariables(std::span<const double> 
 			}
 		}
 	}
+
+	return result;
+}
+
+HighsInt Model::getSlotFixedIdx(tt::FBID slotId) const {
+	const auto &slots = *_payload.slots();
+
+	auto it = std::lower_bound(slots.begin(), slots.end(), slotId, [](const Slot *a, tt::FBID id) {
+		return a->id() < id;
+	});
+
+	if (it != slots.end() && it->id() == slotId)
+		return std::distance(slots.begin(), it);
+
+	return -1;
+}
+
+tt::ConstraintsData Model::buildConstraints() const {
+	auto slotCount = _payload.slots()->size();
+
+	// * one-slot-per-group | slot-capacity | slot-conflict
+	auto totalRowCount = _userGroupPairCount + slotCount + _conflictingSlotsRowCount;
+	auto totalVarCount = _varCount + _varCount + _conflictingSlotsVarCount;
+
+	ConstraintsData data(totalRowCount, totalVarCount);
+
+	ConstraintView oneSlotPerGroupConstraint(data, {0, _userGroupPairCount, 0, _varCount});
+	ConstraintView slotCapacityConstraint(data, {_userGroupPairCount, slotCount, _varCount, _varCount});
+	ConstraintView slotConflictConstraint(data, {_userGroupPairCount + slotCount, _conflictingSlotsRowCount, _varCount * 2, _conflictingSlotsVarCount});
+
+	auto slotVarCount = std::make_unique<HighsInt[]>(slotCount);
+
+	std::vector<std::pair<tt::FBID, HighsInt>> userSlotIds;
+
+	std::size_t currentSlotOffset = 0;
+	for (const auto &&[i, slot] : std::views::enumerate(*_payload.slots())) {
+		slotCapacityConstraint.setRow(i, currentSlotOffset, -kHighsInf, slot->capacity());
+		currentSlotOffset += _slotVarOffsets[i];
+	}
+
+	HighsInt currentVarIdx = 0;
+	for (const auto user : *_payload.users()) {
+		for (const auto groupId : *user->group_ids()) {
+			oneSlotPerGroupConstraint.addRow(1, 1);
+
+			for (const auto slotId : *_payload.groups()->LookupByKey(groupId)->slot_ids()) {
+				oneSlotPerGroupConstraint.addVariable(currentVarIdx, 1);
+
+				auto slotFixedIdx = getSlotFixedIdx(slotId);
+				slotCapacityConstraint.setVariable(_slotVarOffsets[slotFixedIdx] + slotVarCount[slotFixedIdx], currentVarIdx, 1);
+				slotVarCount[slotFixedIdx]++;
+
+				userSlotIds.push_back({slotId, currentVarIdx});
+
+				currentVarIdx++;
+			}
+		}
+
+		std::sort(userSlotIds.begin(), userSlotIds.end());
+
+		addUserSlotConflictRow(slotConflictConstraint, userSlotIds);
+
+		userSlotIds.clear();
+	}
+
+	return data;
 }
 
 } // namespace tt

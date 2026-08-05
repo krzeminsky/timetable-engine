@@ -8,11 +8,11 @@
 namespace tt {
 
 struct ConstraintsData {
-	std::unique_ptr<double[]> lowerBounds;
-	std::unique_ptr<double[]> upperBounds;
-	std::unique_ptr<HighsInt[]> varIndices;
-	std::unique_ptr<double[]> varCoefficients;
-	std::unique_ptr<HighsInt[]> startIndices;
+	std::vector<double> lowerBounds;
+	std::vector<double> upperBounds;
+	std::vector<HighsInt> varIndices;
+	std::vector<double> varCoefficients;
+	std::vector<HighsInt> startIndices;
 
 	std::size_t rowCount;
 	std::size_t varCount;
@@ -39,14 +39,17 @@ class ConstraintView {
 	std::span<HighsInt> _startIndices;
 
   public:
-	ConstraintView(const ConstraintsData &data);
-	ConstraintView(const ConstraintView &root, ConstraintViewOffset offset);
+	ConstraintView(ConstraintsData &root, ConstraintViewOffset offset);
 
 	void addRowWithLowerBound(double lowerBound);
 	void addRowWithUpperBound(double upperBound);
 	void addRow(double lowerBound, double upperBound);
 
+	void setRow(HighsInt idx, HighsInt rowStart, double lowerBound, double upperBound);
+
 	void addVariable(HighsInt idx, double coefficient);
+
+	void setVariable(HighsInt idx, HighsInt varIdx, double coefficient);
 };
 
 } // namespace tt

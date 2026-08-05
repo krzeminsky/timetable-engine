@@ -3,57 +3,52 @@
 namespace tt {
 
 ConstraintsData::ConstraintsData(std::size_t _rowCount, std::size_t _varCount)
-	: lowerBounds(std::make_unique_for_overwrite<double[]>(_rowCount)),
-	  upperBounds(std::make_unique_for_overwrite<double[]>(_rowCount)),
-	  varIndices(std::make_unique_for_overwrite<HighsInt[]>(_varCount)),
-	  varCoefficients(std::make_unique_for_overwrite<double[]>(_varCount)),
-	  startIndices(std::make_unique_for_overwrite<HighsInt[]>(_rowCount + 1)),
+	: lowerBounds(_rowCount),
+	  upperBounds(_rowCount),
+	  varIndices(_varCount),
+	  varCoefficients(_varCount),
+	  startIndices(_rowCount + 1),
 	  rowCount(_rowCount),
-	  varCount(_varCount) {}
+	  varCount(_varCount) {
+	startIndices[_rowCount] = _varCount;
+}
 
-ConstraintView::ConstraintView(const ConstraintsData &data)
-	: _lowerBounds({data.lowerBounds.get(), data.rowCount}),
-	  _upperBounds({data.upperBounds.get(), data.rowCount}),
-	  _varIndices({data.varIndices.get(), data.varCount}),
-	  _varCoefficients({data.varCoefficients.get(), data.varCount}),
-	  _startIndices({data.startIndices.get(), data.rowCount + 1}) {}
-
-ConstraintView::ConstraintView(const ConstraintView &other, ConstraintViewOffset offset)
-	: _lowerBounds(other._lowerBounds.subspan(offset.rowOffset, offset.rowSize)),
-	  _upperBounds(other._upperBounds.subspan(offset.rowOffset, offset.rowSize)),
-	  _varIndices(other._varIndices.subspan(offset.varOffset, offset.varSize)),
-	  _varCoefficients(other._varCoefficients.subspan(offset.varOffset, offset.varSize)),
-	  _startIndices(other._startIndices.subspan(offset.rowOffset, offset.rowSize)) {}
+ConstraintView::ConstraintView(ConstraintsData &data, ConstraintViewOffset offset)
+	: _lowerBounds(std::span<double>(data.lowerBounds.data() + offset.rowOffset, offset.rowSize)),
+	  _upperBounds(std::span<double>(data.upperBounds.data() + offset.rowOffset, offset.rowSize)),
+	  _varIndices(std::span<HighsInt>(data.varIndices.data() + offset.varOffset, offset.varSize)),
+	  _varCoefficients(std::span<double>(data.varCoefficients.data() + offset.varOffset, offset.varSize)),
+	  _startIndices(std::span<HighsInt>(data.startIndices.data() + offset.rowOffset, offset.rowSize)) {}
 
 void ConstraintView::addRowWithLowerBound(double lowerBound) {
-	_startIndices[_currentRow] = _currentVariable;
-	_lowerBounds[_currentRow] = lowerBound;
-	_upperBounds[_currentRow] = kHighsInf;
-
+	setRow(_currentRow, _currentVariable, lowerBound, kHighsInf);
 	_currentRow++;
 }
 
 void ConstraintView::addRowWithUpperBound(double upperBound) {
-	_startIndices[_currentRow] = _currentVariable;
-	_lowerBounds[_currentRow] = -kHighsInf;
-	_upperBounds[_currentRow] = upperBound;
-
+	setRow(_currentRow, _currentVariable, -kHighsInf, upperBound);
 	_currentRow++;
 }
 
 void ConstraintView::addRow(double lowerBound, double upperBound) {
-	_startIndices[_currentRow] = _currentVariable;
-	_lowerBounds[_currentRow] = lowerBound;
-	_upperBounds[_currentRow] = upperBound;
-
+	setRow(_currentRow, _currentVariable, lowerBound, upperBound);
 	_currentRow++;
 }
 
-void ConstraintView::addVariable(HighsInt idx, double coefficient) {
-	_varIndices[_currentVariable] = idx;
-	_varCoefficients[_currentVariable] = coefficient;
+void ConstraintView::setRow(HighsInt idx, HighsInt rowStart, double lowerBound, double upperBound) {
+	_startIndices[idx] = rowStart;
+	_lowerBounds[idx] = lowerBound;
+	_upperBounds[idx] = upperBound;
+}
 
+void ConstraintView::addVariable(HighsInt idx, double coefficient) {
+	setVariable(_currentVariable, idx, coefficient);
 	_currentVariable++;
+}
+
+void ConstraintView::setVariable(HighsInt idx, HighsInt varIdx, double coefficient) {
+	_varIndices[idx] = varIdx;
+	_varCoefficients[idx] = coefficient;
 }
 
 } // namespace tt
