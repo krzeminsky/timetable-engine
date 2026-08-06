@@ -253,4 +253,32 @@ tt::ConstraintsData Model::buildConstraints() const {
 	return data;
 }
 
+HighsLp Model::buildModel() const {
+	auto constraints = buildConstraints();
+
+	HighsLp lp;
+
+	lp.num_col_ = _varCount;
+	lp.col_lower_.assign(_varCount, 0.0);
+	lp.col_upper_.assign(_varCount, 1.0);
+	lp.col_cost_.assign(_varCount, 0.0);
+
+	lp.integrality_.assign(_varCount, HighsVarType::kInteger);
+	lp.sense_ = ObjSense::kMaximize;
+
+	lp.row_lower_ = std::move(constraints.lowerBounds);
+	lp.row_upper_ = std::move(constraints.upperBounds);
+
+	lp.a_matrix_.format_ = MatrixFormat::kRowwise;
+	lp.a_matrix_.num_row_ = constraints.rowCount;
+	lp.a_matrix_.num_col_ = constraints.varCount;
+	lp.a_matrix_.start_ = std::move(constraints.startIndices);
+	lp.a_matrix_.index_ = std::move(constraints.varIndices);
+	lp.a_matrix_.value_ = std::move(constraints.varCoefficients);
+
+	lp.a_matrix_.ensureColwise();
+
+	return lp;
+}
+
 } // namespace tt
