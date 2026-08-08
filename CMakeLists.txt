@@ -53,9 +53,11 @@ add_library(${PROJECT_NAME}_lib STATIC
 	src/config.cpp
 	src/logger.cpp
 	src/constraints.cpp
-	src/model.cpp
 	src/time.cpp
 	src/filesystem.cpp
+	src/model/model.cpp
+	src/model/slots.cpp
+	src/model/variables.cpp
 )
 
 target_include_directories(${PROJECT_NAME}_lib PUBLIC include)
