@@ -266,6 +266,14 @@ HighsLp Model::buildModel() const {
 	lp.integrality_.assign(_varCount, HighsVarType::kInteger);
 	lp.sense_ = ObjSense::kMaximize;
 
+	for (const auto userPref : *_payload.user_preferences()) {
+		if (userPref->points() == 0)
+			continue;
+
+		auto idx = getVarIdx(*userPref);
+		lp.col_cost_[idx] = userPref->points();
+	}
+
 	lp.row_lower_ = std::move(constraints.lowerBounds);
 	lp.row_upper_ = std::move(constraints.upperBounds);
 
