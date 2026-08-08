@@ -1,16 +1,14 @@
 #pragma once
 
-#include <map>
 #include <timetable_engine/payload_generated.h>
 #include <timetable_engine/types.hpp>
-#include <vector>
 
-namespace engine {
+namespace tt {
 
 struct TimeIntervalEvent {
-	const TimeInterval *intervalPtr;
-	uint32_t slotId;
-	uint16_t time;
+	const TimeInterval *interval;
+	tt::FBID slotId;
+	tt::FBTime time;
 	bool isStart;
 
 	bool operator<(const TimeIntervalEvent &other) const {
@@ -24,9 +22,4 @@ struct TimeIntervalEvent {
 
 bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b);
 
-std::tuple<
-	std::map<types::FBID, std::set<types::FBID>>,
-	std::set<types::FBID>>
-getSlotConflictMap(const types::SlotVector *vecPtr);
-
-} // namespace engine
+} // namespace tt

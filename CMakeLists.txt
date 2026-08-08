@@ -51,15 +51,11 @@ FetchContent_MakeAvailable(googletest)
 
 add_library(${PROJECT_NAME}_lib STATIC
 	src/config.cpp
-	src/engine.cpp
 	src/logger.cpp
-	src/model/builder.cpp
-	src/model/constraints.cpp
-	src/model/variables.cpp
-	src/refactored/constraints.cpp
-	src/refactored/model.cpp
-	src/refactored/time.cpp
-	src/refactored/filesystem.cpp
+	src/constraints.cpp
+	src/model.cpp
+	src/time.cpp
+	src/filesystem.cpp
 )
 
 target_include_directories(${PROJECT_NAME}_lib PUBLIC include)

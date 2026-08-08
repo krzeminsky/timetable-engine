@@ -1,86 +1,62 @@
 #pragma once
 
 #include "highs.h"
-#include "payload_generated.h"
-#include <generator>
-#include <optional>
+#include <map>
+#include <memory>
+#include <span>
+#include <timetable_engine/constraints.hpp>
+#include <timetable_engine/payload_generated.h>
 #include <timetable_engine/types.hpp>
 #include <vector>
 
-namespace model {
-
-class Constraint {
-  protected:
-	std::vector<HighsInt> _rowVarIdx;
-
-  public:
-	virtual ~Constraint() = default;
-
-	virtual void addToModel(Highs &highs) = 0;
-
-	void addVar(HighsInt varIdx);
-};
-
-class UniformConstraint : public Constraint {
-  private:
-	double _lowerBound;
-	double _upperBound;
-	std::vector<HighsInt> _startIndices;
-
-  public:
-	UniformConstraint(
-		double lowerBound,
-		double upperBound,
-		std::optional<size_t> rowCount = std::nullopt,
-		std::optional<size_t> varCount = std::nullopt);
-
-	void addToModel(Highs &highs) override;
-
-	void addRow();
-};
-
-class UpperBoundedConstraint : public Constraint {
-  private:
-	std::vector<double> _upperBounds;
-	std::vector<HighsInt> _startIndices;
-
-  public:
-	explicit UpperBoundedConstraint(
-		std::optional<size_t> rowCount = std::nullopt,
-		std::optional<size_t> varCount = std::nullopt);
-
-	void addToModel(Highs &highs) override;
-
-	void addRow(double upperBound);
-};
+namespace tt {
 
 struct HighsVariable {
-	types::FBID userId;
-	types::FBID slotId;
+	tt::FBID userId;
+	tt::FBID slotId;
 };
 
-class VirtualModelVariablesMap {
+using SlotConflictMap = std::map<tt::FBID, std::set<tt::FBID>>;
+
+class Model {
   private:
-	std::vector<HighsInt> _offsets;
+	std::unique_ptr<HighsInt[]> _idxOffsets;
+	std::unique_ptr<HighsInt[]> _slotVarOffsets;
 
 	std::size_t _varCount;
 	std::size_t _userGroupPairCount;
-	const Payload *_payloadPtr;
+	std::size_t _conflictingSlotsRowCount;
+	std::size_t _conflictingSlotsVarCount;
+
+	const Payload &_payload;
+	SlotConflictMap _slotConflictMap;
+
+	void addUserSlotConflictData(std::span<const tt::FBID> data);
+	void addUserSlotConflictRow(ConstraintView &view, std::span<const std::pair<tt::FBID, HighsInt>> data) const;
+
+	HighsInt getSlotFixedIdx(tt::FBID slotId) const;
+	SlotConflictMap getSlotConflictMap() const;
+	tt::ConstraintsData buildConstraints() const;
 
   public:
-	VirtualModelVariablesMap(const Payload *payloadPtr);
+	Model(const Payload &payload);
 
-	HighsInt getVarIdx(const types::FBID userId, const types::FBID slotId) const;
-	std::generator<HighsVariable> getChosenVariables(const std::vector<double> &columns) const;
+	HighsInt getVarIdx(tt::FBID userId, tt::FBID slotId) const;
+	HighsInt getVarIdx(const UserPreference &userPreference) const {
+		return getVarIdx(userPreference.user_id(), userPreference.slot_id());
+	}
 
-	std::size_t size() const;
-	std::size_t userGroupPairCount() const;
+	std::vector<HighsVariable> getChosenVariables(std::span<const double> columns) const;
+
+	HighsLp buildModel() const;
+
+	std::span<const HighsInt> getIdxOffsets() const { return {_idxOffsets.get(), _payload.users()->size()}; }
+	std::span<const HighsInt> getSlotVarOffsets() const { return {_slotVarOffsets.get(), _payload.slots()->size()}; }
+
+	std::size_t varCount() const { return _varCount; }
+	std::size_t userGroupPairCount() const { return _userGroupPairCount; }
+	std::size_t conflictingSlotsRowCount() const { return _conflictingSlotsRowCount; }
+	std::size_t conflictingSlotsVarCount() const { return _conflictingSlotsVarCount; }
 };
 
-using ConstraintPtr = std::unique_ptr<Constraint>;
-
-std::vector<ConstraintPtr> buildConstraints(const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
-
-void buildModel(Highs &highs, const Payload *payloadPtr, const VirtualModelVariablesMap &variables);
-
-} // namespace model
+} // namespace tt

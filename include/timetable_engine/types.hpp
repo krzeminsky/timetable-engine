@@ -1,16 +1,10 @@
 #pragma once
 
-#include "payload_generated.h"
 #include <cstdint>
 
-namespace types {
+namespace tt {
 
-using FBID = std::uint32_t;
-using FBOffset = flatbuffers::uoffset_t;
+using FBID = uint32_t;
+using FBTime = uint16_t;
 
-using UserPreferenceVector = flatbuffers::Vector<flatbuffers::Offset<UserPreference>>;
-using SlotVector = flatbuffers::Vector<flatbuffers::Offset<Slot>>;
-using UserVector = flatbuffers::Vector<flatbuffers::Offset<User>>;
-using FBIntVector = flatbuffers::Vector<uint32_t>;
-
-} // namespace types
+}

@@ -1,7 +1,7 @@
 #include <algorithm>
 #include <ranges>
-#include <timetable_engine/refactored/model.hpp>
-#include <timetable_engine/refactored/time.hpp>
+#include <timetable_engine/model.hpp>
+#include <timetable_engine/time.hpp>
 
 namespace tt {
 
@@ -76,7 +76,9 @@ void Model::addUserSlotConflictRow(ConstraintView &view, std::span<const std::pa
 
 		auto it = currentIt;
 		for (const auto conflictingSlotId : _slotConflictMap.at(item.first)) {
-			it = std::lower_bound(it, data.end(), conflictingSlotId);
+			it = std::lower_bound(it, data.end(), conflictingSlotId, [](const auto &pair, auto val) {
+				return pair.first < val;
+			});
 
 			if (it == data.end())
 				break;

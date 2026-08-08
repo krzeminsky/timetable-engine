@@ -1,5 +1,5 @@
 #include <numeric>
-#include <timetable_engine/refactored/time.hpp>
+#include <timetable_engine/time.hpp>
 
 namespace tt {
 

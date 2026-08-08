@@ -4,8 +4,8 @@
 #include <fstream>
 #include <iostream>
 #include <span>
+#include <timetable_engine/model.hpp>
 #include <timetable_engine/output_generated.h>
-#include <timetable_engine/refactored/model.hpp>
 #include <vector>
 
 namespace tt {
