@@ -10,10 +10,10 @@ bool doCyclesIntersect(const TimeInterval *a, const TimeInterval *b) {
 	int offsetB = b->week_offset();
 	auto periodB = b->week_period();
 
-	// * S1 + C1 * K1 = S2 + C2 * K2
+		// * S1 + C1 * K1 = S2 + C2 * K2
 	// * S1, S1 - week offsets
 	// * C1, C2 - cycle lengths
-	return (std::gcd(periodA, periodB) == 0) ? (offsetA == offsetB) : ((offsetB - offsetA) % std::gcd(periodA, periodB) == 0);
+	return (offsetB - offsetA) % std::gcd(periodA, periodB) == 0;
 }
 
 } // namespace tt
