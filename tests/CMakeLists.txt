@@ -6,6 +6,7 @@ add_executable(timetable_tests
 	model/model_test.cpp
 	model/slots_test.cpp
 	model/variables_test.cpp
+	model/model_fixture.cpp
 )
 
 target_link_libraries(timetable_tests PRIVATE

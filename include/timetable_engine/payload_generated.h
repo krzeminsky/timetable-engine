@@ -17,17 +17,21 @@ struct TimeInterval;
 
 struct Slot;
 struct SlotBuilder;
+struct SlotT;
 
 struct User;
 struct UserBuilder;
+struct UserT;
 
 struct UserPreference;
 
 struct Group;
 struct GroupBuilder;
+struct GroupT;
 
 struct Payload;
 struct PayloadBuilder;
+struct PayloadT;
 
 FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(2) TimeInterval FLATBUFFERS_FINAL_CLASS {
  private:
@@ -93,7 +97,16 @@ FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(4) UserPreference FLATBUFFERS_FINAL_CLASS {
 };
 FLATBUFFERS_STRUCT_END(UserPreference, 12);
 
+struct SlotT : public ::flatbuffers::NativeTable {
+  typedef Slot TableType;
+  uint32_t id = 0;
+  uint32_t group_id = 0;
+  uint32_t capacity = 0;
+  std::vector<TimeInterval> intervals{};
+};
+
 struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SlotT NativeTableType;
   typedef SlotBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_ID = 4,
@@ -129,6 +142,9 @@ struct Slot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(intervals()) &&
            verifier.EndTable();
   }
+  SlotT *UnPack(const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  void UnPackTo(SlotT *_o, const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  static ::flatbuffers::Offset<Slot> Pack(::flatbuffers::FlatBufferBuilder &_fbb, const SlotT* _o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
 };
 
 struct SlotBuilder {
@@ -187,7 +203,16 @@ inline ::flatbuffers::Offset<Slot> CreateSlotDirect(
       intervals__);
 }
 
+::flatbuffers::Offset<Slot> CreateSlot(::flatbuffers::FlatBufferBuilder &_fbb, const SlotT *_o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
+
+struct UserT : public ::flatbuffers::NativeTable {
+  typedef User TableType;
+  uint32_t id = 0;
+  std::vector<uint32_t> group_ids{};
+};
+
 struct User FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef UserT NativeTableType;
   typedef UserBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_ID = 4,
@@ -213,6 +238,9 @@ struct User FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(group_ids()) &&
            verifier.EndTable();
   }
+  UserT *UnPack(const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  void UnPackTo(UserT *_o, const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  static ::flatbuffers::Offset<User> Pack(::flatbuffers::FlatBufferBuilder &_fbb, const UserT* _o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
 };
 
 struct UserBuilder {
@@ -257,7 +285,16 @@ inline ::flatbuffers::Offset<User> CreateUserDirect(
       group_ids__);
 }
 
+::flatbuffers::Offset<User> CreateUser(::flatbuffers::FlatBufferBuilder &_fbb, const UserT *_o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
+
+struct GroupT : public ::flatbuffers::NativeTable {
+  typedef Group TableType;
+  uint32_t id = 0;
+  std::vector<uint32_t> slot_ids{};
+};
+
 struct Group FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GroupT NativeTableType;
   typedef GroupBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_ID = 4,
@@ -283,6 +320,9 @@ struct Group FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(slot_ids()) &&
            verifier.EndTable();
   }
+  GroupT *UnPack(const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  void UnPackTo(GroupT *_o, const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  static ::flatbuffers::Offset<Group> Pack(::flatbuffers::FlatBufferBuilder &_fbb, const GroupT* _o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
 };
 
 struct GroupBuilder {
@@ -327,7 +367,23 @@ inline ::flatbuffers::Offset<Group> CreateGroupDirect(
       slot_ids__);
 }
 
+::flatbuffers::Offset<Group> CreateGroup(::flatbuffers::FlatBufferBuilder &_fbb, const GroupT *_o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
+
+struct PayloadT : public ::flatbuffers::NativeTable {
+  typedef Payload TableType;
+  uint32_t version = 1;
+  std::vector<std::unique_ptr<SlotT>> slots{};
+  std::vector<std::unique_ptr<UserT>> users{};
+  std::vector<UserPreference> user_preferences{};
+  std::vector<std::unique_ptr<GroupT>> groups{};
+  PayloadT() = default;
+  PayloadT(const PayloadT &o);
+  PayloadT(PayloadT&&) FLATBUFFERS_NOEXCEPT = default;
+  PayloadT &operator=(PayloadT o) FLATBUFFERS_NOEXCEPT;
+};
+
 struct Payload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PayloadT NativeTableType;
   typedef PayloadBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_VERSION = 4,
@@ -368,6 +424,9 @@ struct Payload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(groups()) &&
            verifier.EndTable();
   }
+  PayloadT *UnPack(const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  void UnPackTo(PayloadT *_o, const ::flatbuffers::resolver_function_t *_resolver = nullptr) const;
+  static ::flatbuffers::Offset<Payload> Pack(::flatbuffers::FlatBufferBuilder &_fbb, const PayloadT* _o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
 };
 
 struct PayloadBuilder {
@@ -436,6 +495,159 @@ inline ::flatbuffers::Offset<Payload> CreatePayloadDirect(
       groups__);
 }
 
+::flatbuffers::Offset<Payload> CreatePayload(::flatbuffers::FlatBufferBuilder &_fbb, const PayloadT *_o, const ::flatbuffers::rehasher_function_t *_rehasher = nullptr);
+
+inline SlotT *Slot::UnPack(const ::flatbuffers::resolver_function_t *_resolver) const {
+  auto _o = std::unique_ptr<SlotT>(new SlotT());
+  UnPackTo(_o.get(), _resolver);
+  return _o.release();
+}
+
+inline void Slot::UnPackTo(SlotT *_o, const ::flatbuffers::resolver_function_t *_resolver) const {
+  (void)_o;
+  (void)_resolver;
+  { auto _e = id(); _o->id = _e; }
+  { auto _e = group_id(); _o->group_id = _e; }
+  { auto _e = capacity(); _o->capacity = _e; }
+  { auto _e = intervals(); if (_e) { _o->intervals.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { _o->intervals[_i] = *_e->Get(_i); } } else { _o->intervals.resize(0); } }
+}
+
+inline ::flatbuffers::Offset<Slot> CreateSlot(::flatbuffers::FlatBufferBuilder &_fbb, const SlotT *_o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  return Slot::Pack(_fbb, _o, _rehasher);
+}
+
+inline ::flatbuffers::Offset<Slot> Slot::Pack(::flatbuffers::FlatBufferBuilder &_fbb, const SlotT* _o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  (void)_rehasher;
+  (void)_o;
+  struct _VectorArgs { ::flatbuffers::FlatBufferBuilder *__fbb; const SlotT* __o; const ::flatbuffers::rehasher_function_t *__rehasher; } _va = { &_fbb, _o, _rehasher}; (void)_va;
+  auto _id = _o->id;
+  auto _group_id = _o->group_id;
+  auto _capacity = _o->capacity;
+  auto _intervals = _o->intervals.size() ? _fbb.CreateVectorOfStructs(_o->intervals) : 0;
+  return CreateSlot(
+      _fbb,
+      _id,
+      _group_id,
+      _capacity,
+      _intervals);
+}
+
+inline UserT *User::UnPack(const ::flatbuffers::resolver_function_t *_resolver) const {
+  auto _o = std::unique_ptr<UserT>(new UserT());
+  UnPackTo(_o.get(), _resolver);
+  return _o.release();
+}
+
+inline void User::UnPackTo(UserT *_o, const ::flatbuffers::resolver_function_t *_resolver) const {
+  (void)_o;
+  (void)_resolver;
+  { auto _e = id(); _o->id = _e; }
+  { auto _e = group_ids(); if (_e) { _o->group_ids.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { _o->group_ids[_i] = _e->Get(_i); } } else { _o->group_ids.resize(0); } }
+}
+
+inline ::flatbuffers::Offset<User> CreateUser(::flatbuffers::FlatBufferBuilder &_fbb, const UserT *_o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  return User::Pack(_fbb, _o, _rehasher);
+}
+
+inline ::flatbuffers::Offset<User> User::Pack(::flatbuffers::FlatBufferBuilder &_fbb, const UserT* _o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  (void)_rehasher;
+  (void)_o;
+  struct _VectorArgs { ::flatbuffers::FlatBufferBuilder *__fbb; const UserT* __o; const ::flatbuffers::rehasher_function_t *__rehasher; } _va = { &_fbb, _o, _rehasher}; (void)_va;
+  auto _id = _o->id;
+  auto _group_ids = _o->group_ids.size() ? _fbb.CreateVector(_o->group_ids) : 0;
+  return CreateUser(
+      _fbb,
+      _id,
+      _group_ids);
+}
+
+inline GroupT *Group::UnPack(const ::flatbuffers::resolver_function_t *_resolver) const {
+  auto _o = std::unique_ptr<GroupT>(new GroupT());
+  UnPackTo(_o.get(), _resolver);
+  return _o.release();
+}
+
+inline void Group::UnPackTo(GroupT *_o, const ::flatbuffers::resolver_function_t *_resolver) const {
+  (void)_o;
+  (void)_resolver;
+  { auto _e = id(); _o->id = _e; }
+  { auto _e = slot_ids(); if (_e) { _o->slot_ids.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { _o->slot_ids[_i] = _e->Get(_i); } } else { _o->slot_ids.resize(0); } }
+}
+
+inline ::flatbuffers::Offset<Group> CreateGroup(::flatbuffers::FlatBufferBuilder &_fbb, const GroupT *_o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  return Group::Pack(_fbb, _o, _rehasher);
+}
+
+inline ::flatbuffers::Offset<Group> Group::Pack(::flatbuffers::FlatBufferBuilder &_fbb, const GroupT* _o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  (void)_rehasher;
+  (void)_o;
+  struct _VectorArgs { ::flatbuffers::FlatBufferBuilder *__fbb; const GroupT* __o; const ::flatbuffers::rehasher_function_t *__rehasher; } _va = { &_fbb, _o, _rehasher}; (void)_va;
+  auto _id = _o->id;
+  auto _slot_ids = _o->slot_ids.size() ? _fbb.CreateVector(_o->slot_ids) : 0;
+  return CreateGroup(
+      _fbb,
+      _id,
+      _slot_ids);
+}
+
+inline PayloadT::PayloadT(const PayloadT &o)
+      : version(o.version),
+        user_preferences(o.user_preferences) {
+  slots.reserve(o.slots.size());
+  for (const auto &slots_ : o.slots) { slots.emplace_back((slots_) ? new SlotT(*slots_) : nullptr); }
+  users.reserve(o.users.size());
+  for (const auto &users_ : o.users) { users.emplace_back((users_) ? new UserT(*users_) : nullptr); }
+  groups.reserve(o.groups.size());
+  for (const auto &groups_ : o.groups) { groups.emplace_back((groups_) ? new GroupT(*groups_) : nullptr); }
+}
+
+inline PayloadT &PayloadT::operator=(PayloadT o) FLATBUFFERS_NOEXCEPT {
+  std::swap(version, o.version);
+  std::swap(slots, o.slots);
+  std::swap(users, o.users);
+  std::swap(user_preferences, o.user_preferences);
+  std::swap(groups, o.groups);
+  return *this;
+}
+
+inline PayloadT *Payload::UnPack(const ::flatbuffers::resolver_function_t *_resolver) const {
+  auto _o = std::unique_ptr<PayloadT>(new PayloadT());
+  UnPackTo(_o.get(), _resolver);
+  return _o.release();
+}
+
+inline void Payload::UnPackTo(PayloadT *_o, const ::flatbuffers::resolver_function_t *_resolver) const {
+  (void)_o;
+  (void)_resolver;
+  { auto _e = version(); _o->version = _e; }
+  { auto _e = slots(); if (_e) { _o->slots.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { if(_o->slots[_i]) { _e->Get(_i)->UnPackTo(_o->slots[_i].get(), _resolver); } else { _o->slots[_i] = std::unique_ptr<SlotT>(_e->Get(_i)->UnPack(_resolver)); } } } else { _o->slots.resize(0); } }
+  { auto _e = users(); if (_e) { _o->users.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { if(_o->users[_i]) { _e->Get(_i)->UnPackTo(_o->users[_i].get(), _resolver); } else { _o->users[_i] = std::unique_ptr<UserT>(_e->Get(_i)->UnPack(_resolver)); } } } else { _o->users.resize(0); } }
+  { auto _e = user_preferences(); if (_e) { _o->user_preferences.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { _o->user_preferences[_i] = *_e->Get(_i); } } else { _o->user_preferences.resize(0); } }
+  { auto _e = groups(); if (_e) { _o->groups.resize(_e->size()); for (::flatbuffers::uoffset_t _i = 0; _i < _e->size(); _i++) { if(_o->groups[_i]) { _e->Get(_i)->UnPackTo(_o->groups[_i].get(), _resolver); } else { _o->groups[_i] = std::unique_ptr<GroupT>(_e->Get(_i)->UnPack(_resolver)); } } } else { _o->groups.resize(0); } }
+}
+
+inline ::flatbuffers::Offset<Payload> CreatePayload(::flatbuffers::FlatBufferBuilder &_fbb, const PayloadT *_o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  return Payload::Pack(_fbb, _o, _rehasher);
+}
+
+inline ::flatbuffers::Offset<Payload> Payload::Pack(::flatbuffers::FlatBufferBuilder &_fbb, const PayloadT* _o, const ::flatbuffers::rehasher_function_t *_rehasher) {
+  (void)_rehasher;
+  (void)_o;
+  struct _VectorArgs { ::flatbuffers::FlatBufferBuilder *__fbb; const PayloadT* __o; const ::flatbuffers::rehasher_function_t *__rehasher; } _va = { &_fbb, _o, _rehasher}; (void)_va;
+  auto _version = _o->version;
+  auto _slots = _o->slots.size() ? _fbb.CreateVector<::flatbuffers::Offset<Slot>> (_o->slots.size(), [](size_t i, _VectorArgs *__va) { return CreateSlot(*__va->__fbb, __va->__o->slots[i].get(), __va->__rehasher); }, &_va ) : 0;
+  auto _users = _o->users.size() ? _fbb.CreateVector<::flatbuffers::Offset<User>> (_o->users.size(), [](size_t i, _VectorArgs *__va) { return CreateUser(*__va->__fbb, __va->__o->users[i].get(), __va->__rehasher); }, &_va ) : 0;
+  auto _user_preferences = _o->user_preferences.size() ? _fbb.CreateVectorOfStructs(_o->user_preferences) : 0;
+  auto _groups = _o->groups.size() ? _fbb.CreateVector<::flatbuffers::Offset<Group>> (_o->groups.size(), [](size_t i, _VectorArgs *__va) { return CreateGroup(*__va->__fbb, __va->__o->groups[i].get(), __va->__rehasher); }, &_va ) : 0;
+  return CreatePayload(
+      _fbb,
+      _version,
+      _slots,
+      _users,
+      _user_preferences,
+      _groups);
+}
+
 inline const Payload *GetPayload(const void *buf) {
   return ::flatbuffers::GetRoot<Payload>(buf);
 }
@@ -466,6 +678,18 @@ inline void FinishSizePrefixedPayloadBuffer(
     ::flatbuffers::FlatBufferBuilder &fbb,
     ::flatbuffers::Offset<Payload> root) {
   fbb.FinishSizePrefixed(root);
+}
+
+inline std::unique_ptr<PayloadT> UnPackPayload(
+    const void *buf,
+    const ::flatbuffers::resolver_function_t *res = nullptr) {
+  return std::unique_ptr<PayloadT>(GetPayload(buf)->UnPack(res));
+}
+
+inline std::unique_ptr<PayloadT> UnPackSizePrefixedPayload(
+    const void *buf,
+    const ::flatbuffers::resolver_function_t *res = nullptr) {
+  return std::unique_ptr<PayloadT>(GetSizePrefixedPayload(buf)->UnPack(res));
 }
 
 #endif  // FLATBUFFERS_GENERATED_PAYLOAD_H_
