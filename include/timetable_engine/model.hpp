@@ -23,10 +23,10 @@ class Model {
 	std::unique_ptr<HighsInt[]> _idxOffsets;
 	std::unique_ptr<HighsInt[]> _slotVarOffsets;
 
-	std::size_t _varCount;
-	std::size_t _userGroupPairCount;
-	std::size_t _conflictingSlotsRowCount;
-	std::size_t _conflictingSlotsVarCount;
+	std::size_t _varCount{0};
+	std::size_t _userGroupPairCount{0};
+	std::size_t _conflictingSlotsRowCount{0};
+	std::size_t _conflictingSlotsVarCount{0};
 
 	const Payload &_payload;
 	SlotConflictMap _slotConflictMap;
@@ -52,6 +52,8 @@ class Model {
 
 	std::span<const HighsInt> getIdxOffsets() const { return {_idxOffsets.get(), _payload.users()->size()}; }
 	std::span<const HighsInt> getSlotVarOffsets() const { return {_slotVarOffsets.get(), _payload.slots()->size()}; }
+
+	const SlotConflictMap &slotConflictMap() const { return _slotConflictMap; }
 
 	std::size_t varCount() const { return _varCount; }
 	std::size_t userGroupPairCount() const { return _userGroupPairCount; }

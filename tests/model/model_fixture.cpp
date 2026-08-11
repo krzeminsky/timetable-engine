@@ -104,5 +104,5 @@ void ModelFixture::SetUp() {
 
 	// class members
 	payloadBuffer = builder.Release();
-	model = std::make_unique<tt::Model>(GetPayload(payloadBuffer.data()));
+	model = std::make_unique<tt::Model>(*GetPayload(payloadBuffer.data()));
 }
