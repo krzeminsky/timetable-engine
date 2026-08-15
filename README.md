@@ -30,8 +30,8 @@ subject to three strict constraints:
    attend multiple Slots of the same Group or remain unassigned.
 2. **Conflict Prevention (No Time Overlaps)**: A User cannot be assigned to
    multiple Slots that overlap in time. Any temporal overlap across a User's
-   assigned Slots—accounting for start and end times, weekly recurrence, and
-   week offsets—is strictly prohibited.
+   assigned Slots-accounting for start and end times, weekly recurrence, and
+   week offsets-is strictly prohibited.
 3. **Capacity Limit Enforcement**: The total number of Users assigned to any
    single Slot cannot exceed that Slot's specified maximum capacity.
 
