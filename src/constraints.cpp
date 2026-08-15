@@ -1,5 +1,18 @@
 #include <timetable_engine/constraints.hpp>
 
+namespace {
+
+template <typename T>
+void printSpan(std::span<T> data) {
+	for (const auto item : data) {
+		std::cout << item << " ";
+	}
+
+	std::cout << std::endl;
+}
+
+} // namespace
+
 namespace tt {
 
 ConstraintsData::ConstraintsData(std::size_t _rowCount, std::size_t _varCount)
@@ -49,6 +62,23 @@ void ConstraintView::addVariable(HighsInt idx, double coefficient) {
 void ConstraintView::setVariable(HighsInt idx, HighsInt varIdx, double coefficient) {
 	_varIndices[idx] = varIdx;
 	_varCoefficients[idx] = coefficient;
+}
+
+void ConstraintView::debugPrint() const {
+	std::cout << "lowerBounds:" << std::endl;
+	printSpan<double>(_lowerBounds);
+
+	std::cout << "upperBounds:" << std::endl;
+	printSpan<double>(_upperBounds);
+
+	std::cout << "varIndices:" << std::endl;
+	printSpan<HighsInt>(_varIndices);
+
+	std::cout << "varCoef" << std::endl;
+	printSpan<double>(_varCoefficients);
+
+	std::cout << "startIndices" << std::endl;
+	printSpan<HighsInt>(_startIndices);
 }
 
 } // namespace tt

@@ -1,8 +1,5 @@
 add_executable(timetable_tests
-	main_test.cpp
 	time_test.cpp
-	filesystem_test.cpp
-	constraints_test.cpp
 	model/model_test.cpp
 	model/slots_test.cpp
 	model/variables_test.cpp

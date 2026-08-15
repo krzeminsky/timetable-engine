@@ -18,27 +18,7 @@ void processFile(const std::filesystem::path filePath, const std::filesystem::pa
 	const auto &payload = *GetPayload(roMap.data());
 	tt::Model model(payload);
 
-	Highs highs;
-	highs.setOptionValue("output_flag", false);
-
-	highs.passModel(model.buildModel());
-
-	auto status = highs.run();
-	if (status == HighsStatus::kError)
-		throw std::runtime_error("Solver failed to start");
-
-	auto modelStatus = highs.getModelStatus();
-	if (modelStatus != HighsModelStatus::kOptimal) {
-		Logger::warn(std::format(
-			"Solver could not find the optimal solution. Status: {}",
-			highs.modelStatusToString(modelStatus)));
-
-		return;
-	}
-
-	const HighsSolution &solution = highs.getSolution();
-
-	auto outputBuffer = tt::getOutputBuffer(model, solution.col_value);
+	auto outputBuffer = model.run();
 
 	std::ofstream out(outputPath, std::ios::binary);
 	tt::writeToStream(out, outputBuffer.data(), outputBuffer.size());

@@ -14,23 +14,23 @@ struct ConstraintsData {
 	std::vector<double> varCoefficients;
 	std::vector<HighsInt> startIndices;
 
-	std::size_t rowCount;
-	std::size_t varCount;
+	std::size_t rowCount = 0;
+	std::size_t varCount = 0;
 
 	ConstraintsData(std::size_t _rowCount, std::size_t _varCount);
 };
 
 struct ConstraintViewOffset {
-	std::size_t rowOffset;
-	std::size_t rowSize;
-	std::size_t varOffset;
-	std::size_t varSize;
+	std::size_t rowOffset = 0;
+	std::size_t rowSize = 0;
+	std::size_t varOffset = 0;
+	std::size_t varSize = 0;
 };
 
 class ConstraintView {
   private:
-	std::size_t _currentRow;
-	std::size_t _currentVariable;
+	std::size_t _currentRow = 0;
+	std::size_t _currentVariable = 0;
 
 	std::span<double> _lowerBounds;
 	std::span<double> _upperBounds;
@@ -50,6 +50,8 @@ class ConstraintView {
 	void addVariable(HighsInt idx, double coefficient);
 
 	void setVariable(HighsInt idx, HighsInt varIdx, double coefficient);
+
+	void debugPrint() const;
 };
 
 } // namespace tt

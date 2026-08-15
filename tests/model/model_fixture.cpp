@@ -1,5 +1,4 @@
 #include <random>
-#include <timetable_engine/payload_generated.h>
 #include <timetable_engine/tests/model_fixture.hpp>
 #include <timetable_engine/types.hpp>
 
@@ -104,5 +103,17 @@ void ModelFixture::SetUp() {
 
 	// class members
 	payloadBuffer = builder.Release();
-	model = std::make_unique<tt::Model>(*GetPayload(payloadBuffer.data()));
+	payloadPtr = GetPayload(payloadBuffer.data());
+
+	model = std::make_unique<tt::Model>(*payloadPtr);
+
+	std::cout << "Elo zelo" << std::endl;
+
+	outputBuffer = model->run();
+
+	std::cout << "Elo zelo" << std::endl;
+
+	outputPtr = GetOutput(outputBuffer.data());
+
+	std::cout << "Elo zelo" << std::endl;
 }

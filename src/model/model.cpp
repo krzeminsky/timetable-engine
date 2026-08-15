@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <ranges>
+#include <timetable_engine/filesystem.hpp>
 #include <timetable_engine/model.hpp>
 #include <timetable_engine/time.hpp>
 
@@ -43,8 +44,8 @@ Model::Model(const Payload &payload)
 	}
 
 	HighsInt currentOffset = 0;
-	for (const auto slot : *payload.slots()) {
-		_slotVarOffsets[currentOffset];
+	for (const auto &&[i, slot] : std::views::enumerate(*payload.slots())) {
+		_slotVarOffsets[i] = currentOffset;
 		currentOffset += slotUserPairCount[slot->id()];
 	}
 }
@@ -66,11 +67,8 @@ tt::ConstraintsData Model::buildConstraints() const {
 
 	std::vector<std::pair<tt::FBID, HighsInt>> userSlotIds;
 
-	std::size_t currentSlotOffset = 0;
-	for (const auto &&[i, slot] : std::views::enumerate(*_payload.slots())) {
-		slotCapacityConstraint.setRow(i, currentSlotOffset, -kHighsInf, slot->capacity());
-		currentSlotOffset += _slotVarOffsets[i];
-	}
+	for (const auto &&[i, slot] : std::views::enumerate(*_payload.slots()))
+		slotCapacityConstraint.setRow(i, _slotVarOffsets[i], -kHighsInf, slot->capacity());
 
 	HighsInt currentVarIdx = 0;
 	for (const auto user : *_payload.users()) {
@@ -126,7 +124,8 @@ HighsLp Model::buildModel() const {
 
 	lp.a_matrix_.format_ = MatrixFormat::kRowwise;
 	lp.a_matrix_.num_row_ = constraints.rowCount;
-	lp.a_matrix_.num_col_ = constraints.varCount;
+	lp.a_matrix_.num_col_ = _varCount;
+
 	lp.a_matrix_.start_ = std::move(constraints.startIndices);
 	lp.a_matrix_.index_ = std::move(constraints.varIndices);
 	lp.a_matrix_.value_ = std::move(constraints.varCoefficients);
@@ -134,6 +133,27 @@ HighsLp Model::buildModel() const {
 	lp.a_matrix_.ensureColwise();
 
 	return lp;
+}
+
+flatbuffers::DetachedBuffer Model::run() const {
+	Highs highs;
+	highs.setOptionValue("output_flag", false);
+
+	highs.passModel(buildModel());
+
+	auto status = highs.run();
+	if (status == HighsStatus::kError)
+		throw std::runtime_error("Solver failed to start");
+
+	auto modelStatus = highs.getModelStatus();
+	if (modelStatus != HighsModelStatus::kOptimal)
+		throw std::runtime_error(std::format(
+			"Solver could not find the optimal solution. Status: {}",
+			highs.modelStatusToString(modelStatus)));
+
+	const HighsSolution &solution = highs.getSolution();
+
+	return tt::getOutputBuffer(*this, solution.col_value);
 }
 
 } // namespace tt

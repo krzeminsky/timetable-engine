@@ -7,9 +7,9 @@ namespace tt {
 
 struct TimeIntervalEvent {
 	const TimeInterval *interval;
-	tt::FBID slotId;
-	tt::FBTime time;
-	bool isStart;
+	tt::FBID slotId = 0;
+	tt::FBTime time = 0;
+	bool isStart = false;
 
 	bool operator<(const TimeIntervalEvent &other) const {
 		if (time != other.time)

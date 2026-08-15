@@ -12,8 +12,8 @@
 namespace tt {
 
 struct HighsVariable {
-	tt::FBID userId;
-	tt::FBID slotId;
+	tt::FBID userId = 0;
+	tt::FBID slotId = 0;
 };
 
 using SlotConflictMap = std::map<tt::FBID, std::set<tt::FBID>>;
@@ -38,6 +38,8 @@ class Model {
 	SlotConflictMap getSlotConflictMap() const;
 	tt::ConstraintsData buildConstraints() const;
 
+	HighsLp buildModel() const;
+
   public:
 	Model(const Payload &payload);
 
@@ -48,7 +50,7 @@ class Model {
 
 	std::vector<HighsVariable> getChosenVariables(std::span<const double> columns) const;
 
-	HighsLp buildModel() const;
+	flatbuffers::DetachedBuffer run() const;
 
 	std::span<const HighsInt> getIdxOffsets() const { return {_idxOffsets.get(), _payload.users()->size()}; }
 	std::span<const HighsInt> getSlotVarOffsets() const { return {_slotVarOffsets.get(), _payload.slots()->size()}; }
