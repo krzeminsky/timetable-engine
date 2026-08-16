@@ -32,6 +32,8 @@ class ConstraintView {
 	std::size_t _currentRow = 0;
 	std::size_t _currentVariable = 0;
 
+	std::size_t _startOffset = 0;
+
 	std::span<double> _lowerBounds;
 	std::span<double> _upperBounds;
 	std::span<HighsInt> _varIndices;

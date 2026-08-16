@@ -107,13 +107,7 @@ void ModelFixture::SetUp() {
 
 	model = std::make_unique<tt::Model>(*payloadPtr);
 
-	std::cout << "Elo zelo" << std::endl;
-
 	outputBuffer = model->run();
 
-	std::cout << "Elo zelo" << std::endl;
-
 	outputPtr = GetOutput(outputBuffer.data());
-
-	std::cout << "Elo zelo" << std::endl;
 }

@@ -104,6 +104,8 @@ HighsLp Model::buildModel() const {
 	HighsLp lp;
 
 	lp.num_col_ = _varCount;
+	lp.num_row_ = constraints.rowCount;
+
 	lp.col_lower_.assign(_varCount, 0.0);
 	lp.col_upper_.assign(_varCount, 1.0);
 	lp.col_cost_.assign(_varCount, 0.0);

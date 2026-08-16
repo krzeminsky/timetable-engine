@@ -31,7 +31,8 @@ ConstraintView::ConstraintView(ConstraintsData &data, ConstraintViewOffset offse
 	  _upperBounds(std::span<double>(data.upperBounds.data() + offset.rowOffset, offset.rowSize)),
 	  _varIndices(std::span<HighsInt>(data.varIndices.data() + offset.varOffset, offset.varSize)),
 	  _varCoefficients(std::span<double>(data.varCoefficients.data() + offset.varOffset, offset.varSize)),
-	  _startIndices(std::span<HighsInt>(data.startIndices.data() + offset.rowOffset, offset.rowSize)) {}
+	  _startIndices(std::span<HighsInt>(data.startIndices.data() + offset.rowOffset, offset.rowSize)),
+	  _startOffset(offset.varOffset) {}
 
 void ConstraintView::addRowWithLowerBound(double lowerBound) {
 	setRow(_currentRow, _currentVariable, lowerBound, kHighsInf);
@@ -49,7 +50,7 @@ void ConstraintView::addRow(double lowerBound, double upperBound) {
 }
 
 void ConstraintView::setRow(HighsInt idx, HighsInt rowStart, double lowerBound, double upperBound) {
-	_startIndices[idx] = rowStart;
+	_startIndices[idx] = _startOffset + rowStart;
 	_lowerBounds[idx] = lowerBound;
 	_upperBounds[idx] = upperBound;
 }

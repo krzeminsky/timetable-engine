@@ -51,7 +51,6 @@ TEST_F(ModelFixture, ChecksIfUsersAreAssignedToASingleSlotInTheSameGroup) {
 	}
 }
 
-// TODO: Test fails
 TEST_F(ModelFixture, ChecksIfUsersAreNotAssignedToConflictingSlots) {
 	const auto &slotConflictMap = model->slotConflictMap();
 
@@ -73,7 +72,6 @@ TEST_F(ModelFixture, ChecksIfUsersAreNotAssignedToConflictingSlots) {
 	}
 }
 
-// TODO: Test fails
 TEST_F(ModelFixture, ChecksIfSlotsAreNotOverfilled) {
 	std::map<tt::FBID, int> slotCounter;
 
