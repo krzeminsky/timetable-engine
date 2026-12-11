@@ -90,12 +90,6 @@ folder:
 ./timetable_engine /path/to/input_dir -o /path/to/output_dir
 ```
 
-Run optimization using short flags:
-
-```bash
-./timetable_engine ./data/inputs -o ./data/outputs
-```
-
 ---
 
 ## Building and Testing
